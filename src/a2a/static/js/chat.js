@@ -1,4 +1,4 @@
-class ProductManagementAgentChat {
+class WorkbenchChat {
     constructor() {
         this.sessionId = this.generateSessionId();
         this.isTyping = false;
@@ -257,7 +257,8 @@ function sendExample(button) {
 
 // Initialize chat when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    window.productChat = new ProductManagementAgentChat();
+    // Create instance with new class name, preserve window.productChat for compatibility
+    window.productChat = new WorkbenchChat();
     
     // Test connectivity
     fetch('/health')

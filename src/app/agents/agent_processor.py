@@ -10,7 +10,7 @@ import json
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-from app.servers.mcp_inventory_client import MCPShopperToolsClient
+from app.servers.mcp_inventory_client import MCPInventoryClient
 
 from opentelemetry import trace
 from azure.monitor.opentelemetry import configure_azure_monitor
@@ -389,16 +389,16 @@ def create_function_tool_for_agent(agent_type: str) -> List[Any]:
 
     functions = []
 
-    if agent_type == "interior_designer":
+    if agent_type == "interior_agent":
         functions = [define_mcp_create_image, define_mcp_product_recommendations]
-    elif agent_type == "customer_loyalty":
+    elif agent_type == "loyalty_agent":
         functions = [define_mcp_calculate_discount]
     elif agent_type == "inventory_agent":
         functions = [define_mcp_inventory_check]
-    elif agent_type == "cart_manager":
+    elif agent_type == "cart_agent":
         # Cart manager uses conversation context, minimal tools needed
         functions = []
-    elif agent_type == "cora":
-        # Cora is a general assistant with product recommendations
+    elif agent_type == "orchestrator":
+        # Orchestrator is a general assistant with product recommendations
         functions = [define_mcp_product_recommendations]
     return functions

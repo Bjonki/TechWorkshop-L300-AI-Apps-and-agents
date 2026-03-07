@@ -27,13 +27,13 @@ phi_4_api_version="2024-05-01-preview"
 # Storage account credentials
 blob_connection_string=""
 storage_account_name=""
-storage_container_name="zava"
+storage_container_name="workbench-data"
 
 # Cosmos DB credentials
 COSMOS_ENDPOINT=""
 COSMOS_KEY=""
-DATABASE_NAME="zava"
-CONTAINER_NAME="product_catalog"
+DATABASE_NAME="workbench"
+CONTAINER_NAME="catalog"
 
 # Application Insights credentials
 APPLICATIONINSIGHTS_CONNECTION_STRING=""
@@ -41,10 +41,10 @@ APPLICATIONINSIGHTS_CONNECTION_STRING=""
 # MCP Server URL
 MCP_SERVER_URL="http://localhost:8000/mcp-inventory/sse"
 
-# Agent IDs
-customer_loyalty="customer-loyalty"
-inventory_agent="inventory-agent"
-interior_designer="interior-designer"
-cora="cora"
-cart_manager="cart-manager"
-handoff_service="handoff-service"
+# Agent IDs (Agentic Engineering Workbench)
+AEW_AGENT_LOYALTY="loyalty-agent"
+AEW_AGENT_INVENTORY="inventory-agent"
+AEW_AGENT_INTERIOR="interior-agent"
+AEW_AGENT_ORCHESTRATOR="workbench-orchestrator"
+AEW_AGENT_CART="cart-agent"
+AEW_AGENT_HANDOFF="handoff-agent"

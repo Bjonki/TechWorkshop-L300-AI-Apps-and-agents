@@ -14,7 +14,7 @@ logging.basicConfig(level=logging.WARNING)
 logger = logging.getLogger(__name__)
 
 
-class MCPShopperToolsClient:
+class MCPInventoryClient:
     """Client for connecting to MCP tools server via SSE."""
     
     def __init__(self, server_url: Optional[str] = None):
@@ -153,19 +153,19 @@ class MCPShopperToolsClient:
 # Synchronous wrapper functions for easier use
 def call_tool_sync(tool_name: str, arguments: Dict[str, Any]) -> Any:
     """Synchronous wrapper for calling a tool"""
-    client = MCPShopperToolsClient()
+    client = MCPInventoryClient()
     return asyncio.run(client.call_tool(tool_name, arguments))
 
 
 def list_tools_sync():
     """Synchronous wrapper for listing tools"""
-    client = MCPShopperToolsClient()
+    client = MCPInventoryClient()
     return asyncio.run(client.list_tools())
 
 # Example usage and testing
 async def main():
     """Test the MCP Shopper Tools client"""
-    client = MCPShopperToolsClient()
+    client = MCPInventoryClient()
     
     print("=" * 60)
     print("Testing Tools MCP Client")
@@ -195,13 +195,13 @@ async def main():
         traceback.print_exc()
 
 # Singleton instance
-_mcp_client: Optional[MCPShopperToolsClient] = None
+_mcp_client: Optional[MCPInventoryClient] = None
 
-async def get_mcp_client(server_url: str = "http://localhost:8000/see") -> MCPShopperToolsClient:
+async def get_mcp_client(server_url: str = "http://localhost:8000/see") -> MCPInventoryClient:
     """Get or create the singleton MCP client."""
     global _mcp_client
     if _mcp_client is None:
-        _mcp_client = MCPShopperToolsClient(server_url)
+        _mcp_client = MCPInventoryClient(server_url)
         _mcp_client.available_tools = await _mcp_client.list_tools()
     return _mcp_client
 

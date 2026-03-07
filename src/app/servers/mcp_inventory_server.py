@@ -102,7 +102,7 @@ def read_prompt_file(filename: str) -> str:
 
 @mcp.prompt(title="AI Search Tool Prompt")
 def aiSearchToolPrompt(srch_result: str, question: str) -> str:
-    prompt_template = read_prompt_file('aiSearchToolPrompt.txt')
+    prompt_template = read_prompt_file('ai_search_tool_prompt.txt')
     return f"{prompt_template}\n\nsrch_explanation: {{srch_result}}\nquestion: {{question}}".format(srch_result=srch_result, question=question)
 
 
@@ -112,21 +112,21 @@ def agentPrompt(agent_name: str) -> str:
     Returns the appropriate agent prompt based on the agent name.
     
     Args:
-        agent_name: One of 'cora', 'customer_loyalty', 'discount_logic', 'interior_designer', or 'inventory'
+        agent_name: One of 'orchestrator', 'loyalty_agent', 'discount_logic', 'interior_agent', or 'inventory'
     """
     prompt_files = {
-        "cora": "ShopperAgentPrompt.txt",
-        "customer_loyalty": "CustomerLoyaltyAgentPrompt.txt",
-        "discount_logic": "DiscountLogicPrompt.txt",
-        "interior_designer": "InteriorDesignAgentPrompt.txt",
-        "inventory": "InventoryAgentPrompt.txt"
+        "orchestrator": "orchestrator_prompt.txt",
+        "loyalty_agent": "loyalty_agent_prompt.txt",
+        "discount_logic": "discount_logic_prompt.txt",
+        "interior_agent": "interior_agent_prompt.txt",
+        "inventory": "inventory_agent_prompt.txt"
     }
     
     agent_name_lower = agent_name.lower()
     if agent_name_lower in prompt_files:
         return read_prompt_file(prompt_files[agent_name_lower])
     else:
-        return f"Unknown agent name: {agent_name}. Valid options are: cora, customer_loyalty, discount_logic, interior_designer, inventory"
+        return f"Unknown agent name: {agent_name}. Valid options are: orchestrator, loyalty_agent, discount_logic, interior_agent, inventory"
 
 if __name__ == "__main__":
     mcp.run(transport="sse")

@@ -25,7 +25,7 @@ class IntentClassification(BaseModel):
     """Structured output for intent classification."""
     model_config = {"extra": "forbid", "additionalProperties": False}
     domain: str = Field(
-        description="Target domain: cora, interior_designer, inventory_agent, customer_loyalty, or cart_manager"
+        description="Target domain: orchestrator, interior_agent, inventory_agent, loyalty_agent, or cart_agent"
     )
     is_domain_change: bool = Field(
         description="Whether this represents a change from the current domain"
@@ -42,11 +42,11 @@ class IntentClassification(BaseModel):
 
 # Domain definitions mapping to existing agents
 AGENT_DOMAINS = {
-    "cora": {
-        "name": "Cora Shopping Assistant",
-        "description": "General shopping assistance, product browsing"
+    "orchestrator": {
+        "name": "Workbench Orchestrator",
+        "description": "Engineering tasks, architecture, planning, debugging, code review, documentation"
     },
-    "interior_designer": {
+    "interior_agent": {
         "name": "Interior Design Specialist",
         "description": "Room design, color schemes, furniture recommendations, image creation"
     },
@@ -54,11 +54,11 @@ AGENT_DOMAINS = {
         "name": "Inventory Specialist",
         "description": "Product availability, stock levels, inventory checks"
     },
-    "customer_loyalty": {
-        "name": "Customer Loyalty Specialist",
+    "loyalty_agent": {
+        "name": "Loyalty Specialist",
         "description": "Discounts, promotions, loyalty programs, customer benefits"
     },
-    "cart_manager": {
+    "cart_agent": {
         "name": "Cart Manager Specialist",
         "description": "Shopping cart operations, adding/removing items, cart viewing, checkout assistance"
     }
@@ -77,7 +77,7 @@ class HandoffService:
         self,
         azure_openai_client: AzureOpenAI,
         deployment_name: str,
-        default_domain: str = "cora",
+        default_domain: str = "orchestrator",
         lazy_classification: bool = True
     ):
         """

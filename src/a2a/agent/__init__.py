@@ -1,3 +1,3 @@
-"""Zava A2A Agent package."""
+"""Agentic Engineering Workbench agent package."""
 
 __version__ = "1.0.0"

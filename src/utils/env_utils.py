@@ -6,11 +6,11 @@ load_dotenv(override=True)
 def load_env_vars() -> Dict[str, Optional[str]]:
     """Load environment variables and return as a dictionary."""
     return {
-        'interior_designer': os.getenv("interior_designer"),
-        'customer_loyalty': os.getenv("customer_loyalty"),
+        'interior_agent': os.getenv("interior_agent"),
+        'loyalty_agent': os.getenv("loyalty_agent"),
         'inventory_agent': os.getenv("inventory_agent"),
-        'cora': os.getenv("cora"),
-        'cart_manager': os.getenv("cart_manager"),
+        'orchestrator': os.getenv("orchestrator"),
+        'cart_agent': os.getenv("cart_agent"),
         'phi_4_endpoint': os.getenv("phi_4_endpoint"),
         'phi_4_deployment': os.getenv("phi_4_deployment"),
         'phi_4_api_version': os.getenv("phi_4_api_version"),
