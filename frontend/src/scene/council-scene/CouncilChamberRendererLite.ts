@@ -125,6 +125,9 @@ export class CouncilChamberRendererLite {
   private agentFrameIndices: Map<string, number> = new Map();
   private agentFrameTimers: Map<string, number> = new Map();
   
+  // Idle animation effects storage (separate from avatar for smooth updates)
+  private idleEffects: Map<string, Container> = new Map();
+  
   private state: CouncilChamberState = {
     agents: [],
     chamberState: 'idle',
@@ -433,6 +436,9 @@ export class CouncilChamberRendererLite {
       // Add state indicator above avatar
       this.addStateIndicator(container, agent);
       
+      // Add idle animation effects (separate layer for smooth updates)
+      this.createIdleEffects(container, agent);
+      
       // Add name label below (disabled by default - HTML labels preferred)
       if (SHOW_SCENE_LABELS) {
         this.addNameLabel(container, agent, characterId);
@@ -689,6 +695,9 @@ export class CouncilChamberRendererLite {
       if (indicator && agent.state === 'working') {
         indicator.rotation = this.animationTime * 0.002;
       }
+      
+      // Update idle animation effects (continuous, time-based)
+      this.updateIdleEffects(agent.id, agent.role);
     });
   }
   
@@ -711,6 +720,262 @@ export class CouncilChamberRendererLite {
     // Create new avatar with updated frame
     const newAvatar = this.createFantasyAvatar(agent, renderer);
     container.addChildAt(newAvatar, 1); // Insert after glow, before indicators
+  }
+  
+  // ============================================================
+  // IDLE ANIMATION EFFECTS
+  // ============================================================
+  
+  /**
+   * Create role-specific idle animation effects.
+   * These are separate Graphics objects that can be animated smoothly
+   * without regenerating the character sprite.
+   */
+  private createIdleEffects(container: Container, agent: CouncilAgent): void {
+    const effectsContainer = new Container();
+    effectsContainer.label = 'idle-effects';
+    
+    // Create role-specific effect graphics
+    switch (agent.role) {
+      case 'strategist':
+        this.createStrategistEffects(effectsContainer);
+        break;
+      case 'coordinator':
+        this.createCoordinatorEffects(effectsContainer);
+        break;
+      case 'executor':
+        this.createExecutorEffects(effectsContainer);
+        break;
+    }
+    
+    container.addChild(effectsContainer);
+    this.idleEffects.set(agent.id, effectsContainer);
+  }
+  
+  /**
+   * Strategus - Floating scholarly magic particles
+   * Style: Calm, analytical, slow-moving blue glyphs
+   */
+  private createStrategistEffects(container: Container): void {
+    // Create 3 floating glyph particles
+    for (let i = 0; i < 3; i++) {
+      const particle = new Graphics();
+      particle.label = `glyph-${i}`;
+      
+      // Draw a small glowing glyph circle
+      particle.circle(0, 0, 2);
+      particle.fill({ color: 0x88ccff, alpha: 0.7 });
+      
+      // Outer glow
+      particle.circle(0, 0, 4);
+      particle.fill({ color: 0x3b82f6, alpha: 0.3 });
+      
+      // Store initial angle for animation
+      (particle as Graphics & { baseAngle: number }).baseAngle = (i / 3) * Math.PI * 2;
+      
+      container.addChild(particle);
+    }
+    
+    // Add a subtle staff glow overlay
+    const staffGlow = new Graphics();
+    staffGlow.label = 'staff-glow';
+    staffGlow.circle(-10, -30, 3);
+    staffGlow.fill({ color: 0x88ccff, alpha: 0.4 });
+    container.addChild(staffGlow);
+  }
+  
+  /**
+   * Orchestron - Authority aura with orbiting ring
+   * Style: Controlled, authoritative purple pulse
+   */
+  private createCoordinatorEffects(container: Container): void {
+    // Central aura pulse
+    const aura = new Graphics();
+    aura.label = 'aura-pulse';
+    aura.ellipse(0, -24, 20, 10);
+    aura.fill({ color: 0x8b5cf6, alpha: 0.15 });
+    container.addChild(aura);
+    
+    // Crown glow accent
+    const crownGlow = new Graphics();
+    crownGlow.label = 'crown-glow';
+    crownGlow.ellipse(0, -44, 8, 4);
+    crownGlow.fill({ color: 0xd4a853, alpha: 0.4 });
+    container.addChild(crownGlow);
+    
+    // Orbiting command sigil
+    const sigil = new Graphics();
+    sigil.label = 'orbit-sigil';
+    sigil.circle(0, 0, 2.5);
+    sigil.fill({ color: 0xd4a853, alpha: 0.8 });
+    sigil.circle(0, 0, 4);
+    sigil.fill({ color: 0x8b5cf6, alpha: 0.3 });
+    container.addChild(sigil);
+  }
+  
+  /**
+   * Fabricius - Forge sparks and mechanical energy
+   * Style: Energetic but contained, warm orange/green sparks
+   */
+  private createExecutorEffects(container: Container): void {
+    // Create 4 spark particles
+    for (let i = 0; i < 4; i++) {
+      const spark = new Graphics();
+      spark.label = `spark-${i}`;
+      
+      // Small bright spark
+      spark.circle(0, 0, 1.5);
+      spark.fill({ color: 0xffaa00, alpha: 0.9 });
+      
+      // Spark glow
+      spark.circle(0, 0, 3);
+      spark.fill({ color: 0xff6600, alpha: 0.3 });
+      
+      // Store random phase for variation
+      (spark as Graphics & { phase: number }).phase = Math.random() * Math.PI * 2;
+      (spark as Graphics & { speed: number }).speed = 0.8 + Math.random() * 0.4;
+      
+      container.addChild(spark);
+    }
+    
+    // Hammer head glow
+    const hammerGlow = new Graphics();
+    hammerGlow.label = 'hammer-glow';
+    hammerGlow.circle(-12, -36, 4);
+    hammerGlow.fill({ color: 0x10b981, alpha: 0.3 });
+    container.addChild(hammerGlow);
+  }
+  
+  /**
+   * Update idle animation effects using continuous time.
+   * Called every frame for smooth animation.
+   */
+  private updateIdleEffects(agentId: string, role: CouncilAgent['role']): void {
+    const effectsContainer = this.idleEffects.get(agentId);
+    if (!effectsContainer) return;
+    
+    const time = this.animationTime;
+    
+    switch (role) {
+      case 'strategist':
+        this.updateStrategistEffects(effectsContainer, time);
+        break;
+      case 'coordinator':
+        this.updateCoordinatorEffects(effectsContainer, time);
+        break;
+      case 'executor':
+        this.updateExecutorEffects(effectsContainer, time);
+        break;
+    }
+  }
+  
+  /**
+   * Strategus: Slow orbiting glyphs + gentle staff pulse
+   */
+  private updateStrategistEffects(container: Container, time: number): void {
+    const orbitRadius = 18;
+    const orbitSpeed = 0.0008; // Very slow for contemplative feel
+    const floatSpeed = 0.002;
+    
+    // Update each glyph particle
+    for (let i = 0; i < 3; i++) {
+      const glyph = container.getChildByLabel(`glyph-${i}`) as Graphics & { baseAngle: number };
+      if (glyph) {
+        const angle = glyph.baseAngle + time * orbitSpeed;
+        const floatY = Math.sin(time * floatSpeed + i) * 3;
+        
+        glyph.x = Math.cos(angle) * orbitRadius;
+        glyph.y = -28 + Math.sin(angle) * (orbitRadius * 0.4) + floatY;
+        
+        // Subtle alpha pulse
+        glyph.alpha = 0.6 + Math.sin(time * 0.003 + i * 0.5) * 0.3;
+      }
+    }
+    
+    // Staff glow pulse
+    const staffGlow = container.getChildByLabel('staff-glow') as Graphics;
+    if (staffGlow) {
+      const pulse = 0.3 + Math.sin(time * 0.004) * 0.2;
+      staffGlow.alpha = pulse;
+      staffGlow.scale.set(0.9 + Math.sin(time * 0.003) * 0.15);
+    }
+  }
+  
+  /**
+   * Orchestron: Pulsing aura + orbiting command sigil
+   */
+  private updateCoordinatorEffects(container: Container, time: number): void {
+    const orbitSpeed = 0.001; // Controlled, deliberate
+    const pulseSpeed = 0.003;
+    
+    // Aura pulse
+    const aura = container.getChildByLabel('aura-pulse') as Graphics;
+    if (aura) {
+      const pulse = 0.1 + Math.sin(time * pulseSpeed) * 0.08;
+      aura.alpha = pulse;
+      aura.scale.set(0.95 + Math.sin(time * pulseSpeed * 0.5) * 0.1);
+    }
+    
+    // Crown glow pulse (slower, more regal)
+    const crownGlow = container.getChildByLabel('crown-glow') as Graphics;
+    if (crownGlow) {
+      const glow = 0.3 + Math.sin(time * 0.002) * 0.15;
+      crownGlow.alpha = glow;
+    }
+    
+    // Orbiting sigil
+    const sigil = container.getChildByLabel('orbit-sigil') as Graphics;
+    if (sigil) {
+      const angle = time * orbitSpeed;
+      const radius = 22;
+      sigil.x = Math.cos(angle) * radius;
+      sigil.y = -32 + Math.sin(angle) * (radius * 0.35);
+      sigil.alpha = 0.7 + Math.sin(time * 0.004) * 0.2;
+    }
+  }
+  
+  /**
+   * Fabricius: Rising sparks + hammer glow
+   */
+  private updateExecutorEffects(container: Container, time: number): void {
+    // Update each spark with rising/falling motion
+    for (let i = 0; i < 4; i++) {
+      const spark = container.getChildByLabel(`spark-${i}`) as Graphics & { phase: number; speed: number };
+      if (spark) {
+        // Sparks rise and reset in a cycle
+        const cycleTime = (time * spark.speed * 0.003 + spark.phase) % (Math.PI * 2);
+        const normalizedCycle = cycleTime / (Math.PI * 2);
+        
+        // Horizontal spread
+        const spreadX = (i - 1.5) * 6 + Math.sin(time * 0.005 + i) * 2;
+        
+        // Vertical rise (starts from bottom, rises up, then resets)
+        const baseY = -20;
+        const riseHeight = 25;
+        const riseY = baseY + riseHeight * (1 - normalizedCycle);
+        
+        spark.x = spreadX;
+        spark.y = riseY;
+        
+        // Fade out as spark rises
+        spark.alpha = 0.9 * (1 - normalizedCycle * 0.7);
+        
+        // Random flicker
+        if (Math.random() > 0.95) {
+          spark.alpha *= 0.5;
+        }
+      }
+    }
+    
+    // Hammer glow pulse (energetic)
+    const hammerGlow = container.getChildByLabel('hammer-glow') as Graphics;
+    if (hammerGlow) {
+      const pulse = 0.25 + Math.sin(time * 0.006) * 0.15;
+      hammerGlow.alpha = pulse;
+      // Subtle size pulse
+      const scale = 0.9 + Math.sin(time * 0.008) * 0.2;
+      hammerGlow.scale.set(scale);
+    }
   }
 }
 
