@@ -17,3 +17,4 @@ export * from './StrategusCharacter';
 export * from './OrchestronCharacter';
 export * from './FabriciusCharacter';
 export * from './CharacterFactory';
+export * from './CouncilAvatarConfig';

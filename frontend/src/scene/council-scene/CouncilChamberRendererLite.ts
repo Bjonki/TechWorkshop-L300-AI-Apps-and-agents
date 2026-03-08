@@ -6,6 +6,13 @@
  * 
  * This replaces the complex layer system that used PixiJS 7 API patterns
  * (beginPath, closePath, setStrokeStyle) which don't work in PixiJS 8.
+ * 
+ * FANTASY AVATAR INTEGRATION:
+ * Uses the character rendering system from ./entities/characters/ to display
+ * role-driven fantasy avatars for each council member:
+ * - Strategus: Sage-Scholar (blue robes, scrolls, contemplative)
+ * - Orchestron: Royal-Commander (purple regalia, crown, commanding)
+ * - Fabricius: Forge-Smith (green work clothes, tools, energetic)
  */
 
 import { 
@@ -14,6 +21,25 @@ import {
   Text, 
   TextStyle,
 } from 'pixi.js';
+import {
+  generateCharacterFrames,
+  isCouncilCharacter,
+  getCharacterRenderer,
+} from '../entities/characters/CharacterFactory';
+import { CHARACTER_DIMENSIONS } from '../entities/characters/CharacterConstants';
+import type {
+  CharacterFrameSet,
+  CharacterAnimationState,
+  ICharacterRenderer,
+} from '../entities/characters/CharacterTypes';
+import {
+  agentIdToCharacterId,
+  positionToCharacterId,
+  getAgentThemeColor,
+  getAgentAccentColor,
+  type CouncilAvatarConfig,
+  getAvatarConfigByAgentId,
+} from '../entities/characters/CouncilAvatarConfig';
 
 // ============================================================
 // TYPES
@@ -41,6 +67,15 @@ export interface CouncilChamberState {
 
 const SCENE_WIDTH = 640;
 const SCENE_HEIGHT = 480;
+
+/**
+ * LABEL VISIBILITY:
+ * Scene-attached PixiJS labels are disabled by default.
+ * The HTML overlay labels in TacticalCouncilChamber.tsx provide
+ * clearer text rendering with better styling (backdrop blur, state indicators).
+ * Set to true to re-enable scene labels for debugging or alternate styling.
+ */
+const SHOW_SCENE_LABELS = false;
 
 // Colors
 const COLORS = {
@@ -83,6 +118,13 @@ export class CouncilChamberRendererLite {
   private agents: Map<string, Container> = new Map();
   private particles: Graphics[] = [];
   
+  // Store character renderers (NOT pre-generated frames)
+  // This allows us to generate fresh frames on demand without cloning issues
+  private characterRenderers: Map<string, ICharacterRenderer> = new Map();
+  // Current frame index per agent for animation
+  private agentFrameIndices: Map<string, number> = new Map();
+  private agentFrameTimers: Map<string, number> = new Map();
+  
   private state: CouncilChamberState = {
     agents: [],
     chamberState: 'idle',
@@ -108,26 +150,50 @@ export class CouncilChamberRendererLite {
   async initialize(): Promise<void> {
     console.log('[CouncilChamberRendererLite] Initializing...');
     
-    // 1. Draw background wall
+    // 1. Pre-generate fantasy character frames for all council members
+    this.initializeCharacterFrames();
+    
+    // 2. Draw background wall
     this.drawBackground();
     
-    // 2. Draw floor
+    // 3. Draw floor
     this.drawFloor();
     
-    // 3. Draw platform
+    // 4. Draw platform
     this.drawPlatform();
     
-    // 4. Add agent container
+    // 5. Add agent container
     this.root.addChild(this.agentContainer);
     
-    // 5. Add particles
+    // 6. Add particles
     this.root.addChild(this.particleContainer);
     this.initializeParticles();
     
-    // 6. Draw frame elements
+    // 7. Draw frame elements
     this.drawFrameElements();
     
-    console.log('[CouncilChamberRendererLite] ✓ Ready');
+    console.log('[CouncilChamberRendererLite] ✓ Ready with fantasy avatars');
+  }
+  
+  /**
+   * Load character renderers for all council members.
+   * We store the renderers (not pre-generated frames) so we can generate
+   * fresh frames on demand without PixiJS container reparenting issues.
+   */
+  private initializeCharacterFrames(): void {
+    const characters = ['strategus', 'orchestron', 'fabricius'];
+    
+    for (const charId of characters) {
+      try {
+        const renderer = getCharacterRenderer(charId);
+        if (renderer) {
+          this.characterRenderers.set(charId, renderer);
+          console.log(`[CouncilChamberRendererLite] Loaded fantasy avatar renderer: ${charId}`);
+        }
+      } catch (error) {
+        console.warn(`[CouncilChamberRendererLite] Failed to load ${charId}, using fallback`);
+      }
+    }
   }
   
   update(deltaMs: number): void {
@@ -352,54 +418,299 @@ export class CouncilChamberRendererLite {
     const container = new Container();
     container.label = agent.id;
     
+    // Map agent ID/role to character ID for fantasy avatar lookup
+    const characterId = this.getCharacterIdForAgent(agent);
+    const renderer = this.characterRenderers.get(characterId);
+    
+    // Try to use fantasy avatar from character system
+    if (renderer) {
+      const avatarContainer = this.createFantasyAvatar(agent, renderer);
+      container.addChild(avatarContainer);
+      
+      // Add role-specific glow effect
+      this.addRoleGlow(container, agent);
+      
+      // Add state indicator above avatar
+      this.addStateIndicator(container, agent);
+      
+      // Add name label below (disabled by default - HTML labels preferred)
+      if (SHOW_SCENE_LABELS) {
+        this.addNameLabel(container, agent, characterId);
+      }
+    } else {
+      // Fallback to simple placeholder if character not found
+      this.createFallbackSprite(container, agent);
+    }
+    
+    return container;
+  }
+  
+  /**
+   * Create the fantasy avatar container using the character renderer.
+   * Generates a fresh frame each time to avoid PixiJS container reparenting issues.
+   */
+  private createFantasyAvatar(agent: CouncilAgent, renderer: ICharacterRenderer): Container {
+    const avatarContainer = new Container();
+    avatarContainer.label = 'fantasy-avatar';
+    
+    // Map agent state to character animation state
+    const animState = this.mapAgentStateToAnimation(agent.state);
+    
+    // Get current frame index for this agent
+    const frameIndex = this.agentFrameIndices.get(agent.id) || 0;
+    
+    // Generate a fresh frame (no caching - avoids container reparenting issues)
+    const frame = renderer.generateFrame(animState, frameIndex % 4, 4);
+    
+    // Position the frame container (using shared constants)
+    frame.container.x = -CHARACTER_DIMENSIONS.frameWidth / 2;
+    frame.container.y = -CHARACTER_DIMENSIONS.frameHeight;
+    
+    avatarContainer.addChild(frame.container);
+    
+    return avatarContainer;
+  }
+  
+  /**
+   * Add role-specific glow effect around the avatar
+   */
+  private addRoleGlow(container: Container, agent: CouncilAgent): void {
+    const themeColor = getAgentThemeColor(agent.id) || AGENT_COLORS[agent.role];
+    const isActive = agent.state === 'speaking' || agent.state === 'working';
+    
+    const glow = new Graphics();
+    glow.label = 'role-glow';
+    
+    // Outer glow ellipse
+    glow.ellipse(0, -24, 24, 12);
+    glow.fill({ color: themeColor, alpha: isActive ? 0.4 : 0.2 });
+    
+    // Insert at back
+    container.addChildAt(glow, 0);
+  }
+  
+  /**
+   * Add state indicator above the avatar
+   */
+  private addStateIndicator(container: Container, agent: CouncilAgent): void {
+    const indicator = new Container();
+    indicator.label = 'state-indicator';
+    indicator.y = -70; // Above the avatar head
+    
+    const themeColor = getAgentThemeColor(agent.id) || AGENT_COLORS[agent.role];
+    const accentColor = getAgentAccentColor(agent.id) || 0xffd700;
+    
+    switch (agent.state) {
+      case 'speaking':
+        // Speech bubble indicator
+        const speechBubble = new Graphics();
+        speechBubble.roundRect(-12, -8, 24, 16, 4);
+        speechBubble.fill({ color: 0xffffff, alpha: 0.9 });
+        speechBubble.stroke({ width: 1, color: themeColor });
+        
+        // Speech lines
+        for (let i = 0; i < 3; i++) {
+          speechBubble.rect(-6 + i * 5, -3, 3, 1);
+          speechBubble.fill({ color: themeColor, alpha: 0.6 });
+        }
+        
+        // Tail pointing down
+        speechBubble.moveTo(-3, 8);
+        speechBubble.lineTo(0, 14);
+        speechBubble.lineTo(3, 8);
+        speechBubble.fill({ color: 0xffffff, alpha: 0.9 });
+        
+        indicator.addChild(speechBubble);
+        break;
+        
+      case 'thinking':
+        // Thought bubble (dots)
+        const thoughts = new Graphics();
+        for (let i = 0; i < 3; i++) {
+          const size = 3 + i * 0.5;
+          thoughts.circle(-8 + i * 8, 0, size);
+          thoughts.fill({ color: accentColor, alpha: 0.8 - i * 0.1 });
+        }
+        indicator.addChild(thoughts);
+        break;
+        
+      case 'working':
+        // Gear indicator
+        const gear = new Graphics();
+        gear.circle(0, 0, 8);
+        gear.fill({ color: accentColor });
+        
+        // Gear teeth
+        for (let i = 0; i < 6; i++) {
+          const angle = (i * Math.PI) / 3;
+          gear.circle(
+            Math.cos(angle) * 11,
+            Math.sin(angle) * 11,
+            2
+          );
+          gear.fill({ color: accentColor });
+        }
+        
+        // Center hole
+        gear.circle(0, 0, 3);
+        gear.fill({ color: 0xffffff, alpha: 0.5 });
+        
+        indicator.addChild(gear);
+        break;
+        
+      case 'idle':
+      default:
+        // No indicator for idle state
+        break;
+    }
+    
+    container.addChild(indicator);
+  }
+  
+  /**
+   * Add name label below the avatar
+   */
+  private addNameLabel(container: Container, agent: CouncilAgent, characterId: string): void {
+    const config = getAvatarConfigByAgentId(agent.id);
+    const displayName = config?.name || agent.name;
+    
+    const style = new TextStyle({
+      fontFamily: '"Press Start 2P", "Courier New", monospace',
+      fontSize: 8,
+      fill: 0xffffff,
+      align: 'center',
+      dropShadow: {
+        color: 0x000000,
+        blur: 0,
+        angle: Math.PI / 4,
+        distance: 1,
+      },
+    });
+    
+    const label = new Text({ text: displayName, style });
+    label.anchor.set(0.5, 0);
+    label.y = 8; // Below the avatar
+    
+    container.addChild(label);
+  }
+  
+  /**
+   * Create fallback simple sprite if character system unavailable
+   */
+  private createFallbackSprite(container: Container, agent: CouncilAgent): void {
     const color = AGENT_COLORS[agent.role] || 0x888888;
     
-    // Body
+    // Simple body
     const body = new Graphics();
     body.roundRect(-20, -50, 40, 55, 4);
     body.fill({ color: color, alpha: 0.9 });
     body.stroke({ width: 2, color: 0xffffff, alpha: 0.3 });
     container.addChild(body);
     
-    // Head
+    // Simple head
     const head = new Graphics();
     head.circle(0, -60, 14);
-    head.fill({ color: 0xffeaa7 }); // Skin tone
+    head.fill({ color: 0xffeaa7 });
     head.stroke({ width: 1, color: 0xffffff, alpha: 0.2 });
     container.addChild(head);
     
-    // Speaking indicator
-    if (agent.state === 'speaking') {
-      const indicator = new Graphics();
-      indicator.circle(0, -85, 8);
-      indicator.fill({ color: 0xffd700, alpha: 0.8 });
-      container.addChild(indicator);
+    console.warn(`[CouncilChamberRendererLite] Using fallback sprite for ${agent.id}`);
+  }
+  
+  /**
+   * Get character ID from agent data
+   */
+  private getCharacterIdForAgent(agent: CouncilAgent): string {
+    // Try by agent ID first
+    const byId = agentIdToCharacterId(agent.id);
+    if (this.characterRenderers.has(byId)) {
+      return byId;
     }
     
-    // Thinking indicator
-    if (agent.state === 'thinking') {
-      const dots = new Graphics();
-      for (let i = 0; i < 3; i++) {
-        dots.circle(-10 + i * 10, -85, 3);
-        dots.fill({ color: 0xffffff, alpha: 0.6 });
-      }
-      container.addChild(dots);
+    // Fall back to position mapping
+    return positionToCharacterId(agent.position);
+  }
+  
+  /**
+   * Map agent state to character animation state
+   */
+  private mapAgentStateToAnimation(state: CouncilAgent['state']): CharacterAnimationState {
+    switch (state) {
+      case 'speaking':
+        return 'speaking';
+      case 'thinking':
+        return 'thinking';
+      case 'working':
+        return 'working';
+      case 'idle':
+      default:
+        return 'idle';
     }
-    
-    return container;
   }
   
   private animateAgents(deltaMs: number): void {
+    // Animation frame timing (ms per frame)
+    const FRAME_DURATION = 250;
+    
     this.agents.forEach((container, id) => {
       const agent = this.state.agents.find(a => a.id === id);
       if (!agent) return;
+      
+      // Update frame timer
+      const prevTimer = this.agentFrameTimers.get(id) || 0;
+      const newTimer = prevTimer + deltaMs;
+      this.agentFrameTimers.set(id, newTimer);
+      
+      // Advance frame when timer exceeds duration
+      if (newTimer >= FRAME_DURATION) {
+        const prevFrame = this.agentFrameIndices.get(id) || 0;
+        this.agentFrameIndices.set(id, prevFrame + 1);
+        this.agentFrameTimers.set(id, newTimer % FRAME_DURATION);
+        
+        // Rebuild avatar with new frame
+        this.updateAgentAvatar(container, agent);
+      }
       
       // Floating animation for active agents
       if (agent.state === 'speaking' || agent.state === 'thinking') {
         const floatOffset = Math.sin(this.animationTime * 0.003) * 3;
         container.y = AGENT_POSITIONS[agent.position].y + floatOffset;
       }
+      
+      // Pulse glow for active agents
+      const glowLayer = container.getChildByLabel('role-glow') as Graphics;
+      if (glowLayer && (agent.state === 'speaking' || agent.state === 'working')) {
+        const pulse = 0.3 + Math.sin(this.animationTime * 0.005) * 0.15;
+        glowLayer.alpha = pulse;
+      }
+      
+      // Rotate gear for working state
+      const indicator = container.getChildByLabel('state-indicator');
+      if (indicator && agent.state === 'working') {
+        indicator.rotation = this.animationTime * 0.002;
+      }
     });
+  }
+  
+  /**
+   * Update just the avatar portion of an agent container
+   */
+  private updateAgentAvatar(container: Container, agent: CouncilAgent): void {
+    const characterId = this.getCharacterIdForAgent(agent);
+    const renderer = this.characterRenderers.get(characterId);
+    
+    if (!renderer) return;
+    
+    // Find and remove old avatar
+    const oldAvatar = container.getChildByLabel('fantasy-avatar');
+    if (oldAvatar) {
+      oldAvatar.destroy({ children: true }); // Properly destroy to free memory
+      container.removeChild(oldAvatar);
+    }
+    
+    // Create new avatar with updated frame
+    const newAvatar = this.createFantasyAvatar(agent, renderer);
+    container.addChildAt(newAvatar, 1); // Insert after glow, before indicators
   }
 }
 

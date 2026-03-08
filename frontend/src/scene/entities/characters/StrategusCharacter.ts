@@ -274,24 +274,44 @@ export class StrategusCharacter extends PixelCharacterBase {
   }
   
   private drawHood(g: Graphics, centerX: number, headY: number, headRadius: number): void {
-    // Hood outline
-    g.arc(centerX, headY - headRadius * 0.2, headRadius + 3, Math.PI, Math.PI * 2);
+    // Extended tall wizard hood for distinctive silhouette
+    const hoodTopY = headY - headRadius - 10; // Taller hood
+    
+    // Hood outline (extended wizard cowl)
+    g.moveTo(centerX - headRadius - 3, headY);
+    g.quadraticCurveTo(centerX - headRadius - 4, headY - headRadius, centerX - 4, hoodTopY + 2);
+    g.lineTo(centerX, hoodTopY - 4); // Tall point
+    g.lineTo(centerX + 4, hoodTopY + 2);
+    g.quadraticCurveTo(centerX + headRadius + 4, headY - headRadius, centerX + headRadius + 3, headY);
+    g.closePath();
     g.fill({ color: SHARED_COLORS.outline });
     
-    // Hood main
-    g.arc(centerX, headY - headRadius * 0.2, headRadius + 2, Math.PI, Math.PI * 2);
-    g.fill({ color: this.palette.dark });
-    
-    // Hood inner shadow
-    g.arc(centerX, headY - headRadius * 0.1, headRadius + 1, Math.PI * 1.1, Math.PI * 1.9);
-    g.fill({ color: this.palette.shadow, alpha: 0.5 });
-    
-    // Hood point at top
-    g.moveTo(centerX - 3, headY - headRadius - 2);
-    g.lineTo(centerX, headY - headRadius - 6);
-    g.lineTo(centerX + 3, headY - headRadius - 2);
+    // Hood main body
+    g.moveTo(centerX - headRadius - 2, headY);
+    g.quadraticCurveTo(centerX - headRadius - 3, headY - headRadius, centerX - 3, hoodTopY + 3);
+    g.lineTo(centerX, hoodTopY - 3); // Tall wizard point
+    g.lineTo(centerX + 3, hoodTopY + 3);
+    g.quadraticCurveTo(centerX + headRadius + 3, headY - headRadius, centerX + headRadius + 2, headY);
     g.closePath();
     g.fill({ color: this.palette.dark });
+    
+    // Hood highlight (right side)
+    g.moveTo(centerX + 2, hoodTopY + 4);
+    g.quadraticCurveTo(centerX + headRadius + 1, headY - headRadius * 0.5, centerX + headRadius, headY - 2);
+    g.lineTo(centerX + headRadius - 2, headY - 2);
+    g.quadraticCurveTo(centerX + headRadius - 1, headY - headRadius * 0.5, centerX + 1, hoodTopY + 6);
+    g.closePath();
+    g.fill({ color: this.palette.primary, alpha: 0.5 });
+    
+    // Hood inner shadow (face opening)
+    g.arc(centerX, headY - headRadius * 0.1, headRadius + 1, Math.PI * 1.1, Math.PI * 1.9);
+    g.fill({ color: this.palette.shadow, alpha: 0.6 });
+    
+    // Hood tip gold accent
+    g.circle(centerX, hoodTopY - 1, 2);
+    g.fill({ color: this.palette.accent });
+    g.circle(centerX, hoodTopY - 1, 1);
+    g.fill({ color: SHARED_COLORS.goldBright });
   }
   
   private drawHair(g: Graphics, centerX: number, headY: number, headRadius: number): void {
@@ -334,12 +354,103 @@ export class StrategusCharacter extends PixelCharacterBase {
   // ============================================================
   
   protected drawAccessories(ctx: CharacterRenderContext): void {
-    const { graphics, frameWidth, frameHeight, variation, animState } = ctx;
+    const { graphics, frameWidth, frameHeight, variation, animState, frameIndex } = ctx;
     const { bodyOffsetY } = variation;
+    
+    // Draw wizard staff (always visible for silhouette)
+    this.drawStaff(graphics, frameWidth, frameHeight, bodyOffsetY);
+    
+    // Draw floating arcane runes
+    this.drawFloatingRunes(graphics, frameWidth, frameHeight, bodyOffsetY, frameIndex);
     
     // Draw held scroll/tome when thinking or idle
     if (animState === 'thinking' || animState === 'idle') {
       this.drawScroll(graphics, frameWidth, frameHeight, bodyOffsetY);
+    }
+  }
+  
+  /**
+   * Draw tall wizard staff for distinctive silhouette
+   */
+  private drawStaff(g: Graphics, frameWidth: number, frameHeight: number, offsetY: number): void {
+    const staffX = frameWidth * 0.78;
+    const staffTop = frameHeight * 0.05 + offsetY;
+    const staffBottom = frameHeight * 0.88 + offsetY;
+    
+    // Staff outline
+    g.rect(staffX - 1.5, staffTop + 6, 3, staffBottom - staffTop - 4);
+    g.fill({ color: SHARED_COLORS.outline });
+    
+    // Staff shaft (wooden)
+    g.rect(staffX - 1, staffTop + 6, 2, staffBottom - staffTop - 5);
+    g.fill({ color: 0x8B4513 }); // Wood brown
+    
+    // Staff highlight
+    g.rect(staffX, staffTop + 8, 0.5, staffBottom - staffTop - 10);
+    g.fill({ color: 0xA0522D, alpha: 0.6 });
+    
+    // Ornate staff head (crystal orb)
+    g.circle(staffX, staffTop + 4, 5);
+    g.fill({ color: SHARED_COLORS.outline });
+    
+    g.circle(staffX, staffTop + 4, 4);
+    g.fill({ color: this.palette.accessory });
+    
+    // Crystal inner glow
+    g.circle(staffX, staffTop + 4, 2.5);
+    g.fill({ color: 0x87CEEB, alpha: 0.7 });
+    
+    // Crystal highlight
+    g.circle(staffX - 1, staffTop + 3, 1);
+    g.fill({ color: 0xffffff, alpha: 0.8 });
+    
+    // Crystal outer glow effect
+    g.circle(staffX, staffTop + 4, 6);
+    g.fill({ color: this.palette.accessory, alpha: 0.2 });
+    
+    // Gold mounting band
+    g.rect(staffX - 2, staffTop + 7, 4, 2);
+    g.fill({ color: this.palette.accent });
+  }
+  
+  /**
+   * Draw floating arcane runes around the character
+   */
+  private drawFloatingRunes(
+    g: Graphics, 
+    frameWidth: number, 
+    frameHeight: number, 
+    offsetY: number,
+    frameIndex: number
+  ): void {
+    const centerX = frameWidth / 2;
+    const centerY = frameHeight * 0.4 + offsetY;
+    
+    // Animate rune positions based on frame
+    const phase = (frameIndex % 8) / 8 * Math.PI * 2;
+    
+    // Rune positions (orbiting around character)
+    const runes = [
+      { angle: phase, dist: 14, char: '◇', size: 1.2 },
+      { angle: phase + Math.PI * 0.66, dist: 12, char: '△', size: 1.0 },
+      { angle: phase + Math.PI * 1.33, dist: 13, char: '○', size: 0.9 },
+    ];
+    
+    for (const rune of runes) {
+      const runeX = centerX + Math.cos(rune.angle) * rune.dist;
+      const runeY = centerY + Math.sin(rune.angle) * rune.dist * 0.5; // Squash for perspective
+      
+      // Rune glow
+      g.circle(runeX, runeY, 3 * rune.size);
+      g.fill({ color: this.palette.accessory, alpha: 0.3 });
+      
+      // Rune core
+      g.circle(runeX, runeY, 1.5 * rune.size);
+      g.fill({ color: this.palette.accent, alpha: 0.9 });
+      
+      // Rune sparkle
+      g.circle(runeX - 0.5, runeY - 0.5, 0.5);
+      g.fill({ color: 0xffffff, alpha: 0.7 });
     }
   }
   

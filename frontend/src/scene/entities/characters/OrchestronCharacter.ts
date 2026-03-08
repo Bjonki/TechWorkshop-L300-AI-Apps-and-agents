@@ -378,42 +378,73 @@ export class OrchestronCharacter extends PixelCharacterBase {
   
   private drawCrown(g: Graphics, centerX: number, headY: number, headRadius: number): void {
     const crownY = headY - headRadius - 1;
-    const crownWidth = headRadius * 1.4;
+    const crownWidth = headRadius * 1.6; // Wider, more imposing
     
-    // Crown base band
-    g.rect(centerX - crownWidth / 2, crownY, crownWidth, 4);
+    // Crown aura glow (authority indicator)
+    g.ellipse(centerX, crownY, crownWidth * 0.7, 6);
+    g.fill({ color: SHARED_COLORS.goldBright, alpha: 0.15 });
+    
+    // Crown base band (thicker, more substantial)
+    g.roundRect(centerX - crownWidth / 2, crownY, crownWidth, 5, 1);
     g.fill({ color: SHARED_COLORS.goldBright });
     g.stroke({ width: 0.5, color: SHARED_COLORS.goldDark });
     
-    // Crown points (three peaks)
-    // Center peak (tallest)
-    g.moveTo(centerX - 2, crownY);
-    g.lineTo(centerX, crownY - 5);
-    g.lineTo(centerX + 2, crownY);
+    // Crown points (five peaks for more regal appearance)
+    // Center peak (tallest, most prominent)
+    g.moveTo(centerX - 2.5, crownY);
+    g.lineTo(centerX, crownY - 7);
+    g.lineTo(centerX + 2.5, crownY);
     g.closePath();
     g.fill({ color: SHARED_COLORS.goldBright });
+    g.stroke({ width: 0.3, color: SHARED_COLORS.goldDark });
     
-    // Left peak
-    g.moveTo(centerX - 5, crownY);
-    g.lineTo(centerX - 4, crownY - 3);
-    g.lineTo(centerX - 3, crownY);
+    // Left-center peak
+    g.moveTo(centerX - 4.5, crownY);
+    g.lineTo(centerX - 3.5, crownY - 4);
+    g.lineTo(centerX - 2.5, crownY);
     g.closePath();
     g.fill({ color: SHARED_COLORS.goldMid });
     
-    // Right peak
-    g.moveTo(centerX + 3, crownY);
-    g.lineTo(centerX + 4, crownY - 3);
-    g.lineTo(centerX + 5, crownY);
+    // Right-center peak
+    g.moveTo(centerX + 2.5, crownY);
+    g.lineTo(centerX + 3.5, crownY - 4);
+    g.lineTo(centerX + 4.5, crownY);
     g.closePath();
     g.fill({ color: SHARED_COLORS.goldMid });
     
-    // Center gem
-    g.circle(centerX, crownY + 2, 1.5);
+    // Left outer peak
+    g.moveTo(centerX - 6, crownY + 1);
+    g.lineTo(centerX - 5.5, crownY - 2);
+    g.lineTo(centerX - 5, crownY + 1);
+    g.closePath();
+    g.fill({ color: SHARED_COLORS.goldDark });
+    
+    // Right outer peak
+    g.moveTo(centerX + 5, crownY + 1);
+    g.lineTo(centerX + 5.5, crownY - 2);
+    g.lineTo(centerX + 6, crownY + 1);
+    g.closePath();
+    g.fill({ color: SHARED_COLORS.goldDark });
+    
+    // Center gem (larger, more prominent)
+    g.circle(centerX, crownY + 2.5, 2);
     g.fill({ color: this.palette.accessory });
+    g.stroke({ width: 0.3, color: ORCHESTRON_PALETTE.regalDark });
+    
+    // Gem inner glow
+    g.circle(centerX, crownY + 2.5, 3);
+    g.fill({ color: this.palette.accessory, alpha: 0.3 });
     
     // Gem sparkle
-    g.circle(centerX - 0.5, crownY + 1.5, 0.5);
-    g.fill({ color: 0xffffff, alpha: 0.8 });
+    g.circle(centerX - 0.5, crownY + 2, 0.7);
+    g.fill({ color: 0xffffff, alpha: 0.9 });
+    
+    // Side gems on band
+    g.circle(centerX - 4, crownY + 2.5, 1);
+    g.fill({ color: this.palette.accessory, alpha: 0.8 });
+    
+    g.circle(centerX + 4, crownY + 2.5, 1);
+    g.fill({ color: this.palette.accessory, alpha: 0.8 });
   }
   
   // ============================================================
@@ -421,13 +452,78 @@ export class OrchestronCharacter extends PixelCharacterBase {
   // ============================================================
   
   protected drawAccessories(ctx: CharacterRenderContext): void {
-    const { graphics, frameWidth, frameHeight, variation, animState } = ctx;
+    const { graphics, frameWidth, frameHeight, variation, animState, frameIndex } = ctx;
     const { bodyOffsetY, armState } = variation;
+    
+    // Draw orbiting system sigils (always visible - key to coordinator identity)
+    this.drawOrbitingSystemSigils(graphics, frameWidth, frameHeight, bodyOffsetY, frameIndex);
     
     // Draw scepter when in command poses
     if (animState === 'active' || armState === 'raised') {
       this.drawScepter(graphics, frameWidth, frameHeight, bodyOffsetY);
     }
+  }
+  
+  /**
+   * Draw orbiting arcane sigils representing system coordination
+   */
+  private drawOrbitingSystemSigils(
+    g: Graphics,
+    frameWidth: number,
+    frameHeight: number,
+    offsetY: number,
+    frameIndex: number
+  ): void {
+    const centerX = frameWidth / 2;
+    const centerY = frameHeight * 0.35 + offsetY;
+    
+    // Slow rotation for regal, composed feel
+    const phase = (frameIndex % 16) / 16 * Math.PI * 2;
+    
+    // Three sigils representing different system aspects
+    const sigils = [
+      { angle: phase, dist: 16, color: 0x9b59b6, glowColor: 0xbb8fce }, // Strategy
+      { angle: phase + Math.PI * 0.66, dist: 14, color: 0xf1c40f, glowColor: 0xf7dc6f }, // Coordination  
+      { angle: phase + Math.PI * 1.33, dist: 15, color: 0x3498db, glowColor: 0x85c1e9 }, // Integration
+    ];
+    
+    for (const sigil of sigils) {
+      const sigilX = centerX + Math.cos(sigil.angle) * sigil.dist;
+      const sigilY = centerY + Math.sin(sigil.angle) * sigil.dist * 0.4; // Squashed orbit for perspective
+      
+      // Outer glow
+      g.circle(sigilX, sigilY, 4);
+      g.fill({ color: sigil.glowColor, alpha: 0.25 });
+      
+      // Middle ring
+      g.circle(sigilX, sigilY, 2.5);
+      g.stroke({ width: 0.5, color: sigil.color, alpha: 0.8 });
+      
+      // Inner core
+      g.circle(sigilX, sigilY, 1.5);
+      g.fill({ color: sigil.color });
+      
+      // Center sparkle
+      g.circle(sigilX - 0.3, sigilY - 0.3, 0.5);
+      g.fill({ color: 0xffffff, alpha: 0.9 });
+    }
+    
+    // Connecting energy lines between sigils (subtle)
+    g.moveTo(
+      centerX + Math.cos(phase) * sigils[0].dist,
+      centerY + Math.sin(phase) * sigils[0].dist * 0.4
+    );
+    for (let i = 1; i < sigils.length; i++) {
+      g.lineTo(
+        centerX + Math.cos(sigils[i].angle) * sigils[i].dist,
+        centerY + Math.sin(sigils[i].angle) * sigils[i].dist * 0.4
+      );
+    }
+    g.lineTo(
+      centerX + Math.cos(phase) * sigils[0].dist,
+      centerY + Math.sin(phase) * sigils[0].dist * 0.4
+    );
+    g.stroke({ width: 0.5, color: SHARED_COLORS.goldMid, alpha: 0.3 });
   }
   
   private drawScepter(g: Graphics, frameWidth: number, frameHeight: number, offsetY: number): void {
