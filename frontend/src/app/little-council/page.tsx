@@ -51,7 +51,7 @@ type SceneMode = 'minimal' | 'tactical' | 'dom';
  * - Set to 'tactical' for the full experience
  * - Set to 'dom' for original fallback
  */
-const SCENE_MODE: SceneMode = 'minimal';
+const SCENE_MODE: SceneMode = 'tactical';
 
 /**
  * Little Council Page
@@ -66,10 +66,10 @@ export default function LittleCouncilPage() {
     return (
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-8">
         <h1 className="text-2xl font-bold text-white mb-4">Minimal Scene Baseline Test</h1>
-        <p className="text-slate-400 mb-6">If you see a chamber with 3 agents below, PixiJS works.</p>
+        <p className="text-slate-400 mb-6">If a chamber with 3 agents appears below, PixiJS works.</p>
         <MinimalTacticalScene className="border-2 border-purple-500" />
         <p className="text-slate-500 mt-4 text-sm">
-          Change SCENE_MODE to 'tactical' in page.tsx to re-enable full features.
+          Change SCENE_MODE to &apos;tactical&apos; in page.tsx to re-enable full features.
         </p>
       </div>
     );

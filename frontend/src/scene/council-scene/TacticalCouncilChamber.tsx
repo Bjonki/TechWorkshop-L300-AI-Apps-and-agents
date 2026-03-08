@@ -33,7 +33,8 @@
 import React, { useCallback, useMemo, useEffect, useState, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { Application, Container } from 'pixi.js';
-import { CouncilChamberRenderer, CouncilAgent, CouncilChamberState } from './CouncilChamberRenderer';
+// Use the lite renderer with PixiJS 8-compatible API
+import { CouncilChamberRendererLite as CouncilChamberRenderer, CouncilAgent, CouncilChamberState } from './CouncilChamberRendererLite';
 import { CouncilMember, CouncilConfig } from '@/types';
 import { initializePixelRendering } from '../pixel-assets';
 import {
@@ -180,6 +181,7 @@ export function TacticalCouncilChamber({
   }), [agents, activeSpeakerId, isProcessing, councilState]);
   
   // Initialize PixiJS
+  // FIXED: Use proven patterns from MinimalTacticalScene
   useEffect(() => {
     if (!enablePixelScene || !canvasRef.current) return;
     
@@ -187,18 +189,21 @@ export function TacticalCouncilChamber({
     
     const init = async () => {
       try {
+        console.log('[TacticalCouncilChamber] Initializing PixiJS...');
+        
         // Initialize pixel rendering globals
         initializePixelRendering();
         
-        // Create PixiJS application
+        // CRITICAL FIX: Use fixed dimensions like MinimalTacticalScene
+        // Instead of resizeTo which can fail with 0-sized containers
         const app = new Application();
         
         await app.init({
+          width: SCENE_DIMENSIONS.width,
+          height: SCENE_DIMENSIONS.height,
           background: 0x1a1a2e,
-          resizeTo: canvasRef.current!,
           antialias: false, // Pixel art = no antialiasing
-          resolution: window.devicePixelRatio || 1,
-          autoDensity: true,
+          resolution: 1, // FIXED: Use simple resolution like MinimalTacticalScene
         });
         
         if (!mounted) {
@@ -207,36 +212,62 @@ export function TacticalCouncilChamber({
         }
         
         appRef.current = app;
-        canvasRef.current!.appendChild(app.canvas as HTMLCanvasElement);
+        
+        // FIXED: Style canvas for responsive scaling like MinimalTacticalScene
+        const canvas = app.canvas as HTMLCanvasElement;
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.objectFit = 'contain';
+        canvas.style.imageRendering = 'pixelated';
+        canvasRef.current!.appendChild(canvas);
+        
+        console.log('[TacticalCouncilChamber] Canvas mounted');
         
         // Create renderer
         const renderer = new CouncilChamberRenderer();
         await renderer.initialize();
         rendererRef.current = renderer;
         
+        console.log('[TacticalCouncilChamber] Renderer initialized');
+        
         // Add renderer container to stage
-        app.stage.addChild(renderer.getContainer());
-        
-        // Center and scale the scene within the canvas bounds
-        // The canvas fills its container div; we center the 640x480 scene inside it
+        // FIXED: No transform/scale needed - CSS handles responsive sizing
         const container = renderer.getContainer();
-        const canvasWidth = canvasRef.current!.clientWidth;
-        const canvasHeight = canvasRef.current!.clientHeight;
+        app.stage.addChild(container);
         
-        // Calculate scale to fit scene in canvas while maintaining aspect ratio
-        const scaleX = canvasWidth / SCENE_DIMENSIONS.width;
-        const scaleY = canvasHeight / SCENE_DIMENSIONS.height;
-        const scale = Math.min(scaleX, scaleY) * 0.9; // 90% fill for padding
+        // Store scene transform for HTML label positioning
+        // Labels use this to position relative to the canvas
+        const updateTransformForLabels = () => {
+          const canvasRect = canvasRef.current?.getBoundingClientRect();
+          if (!canvasRect) return;
+          
+          // Calculate how the scene is actually displayed (after CSS object-fit)
+          const displayAspect = canvasRect.width / canvasRect.height;
+          const sceneAspect = SCENE_DIMENSIONS.width / SCENE_DIMENSIONS.height;
+          
+          let scale: number;
+          let offsetX: number;
+          let offsetY: number;
+          
+          if (displayAspect > sceneAspect) {
+            // Container wider than scene - letterboxed left/right
+            scale = canvasRect.height / SCENE_DIMENSIONS.height;
+            const scaledWidth = SCENE_DIMENSIONS.width * scale;
+            offsetX = (canvasRect.width - scaledWidth) / 2;
+            offsetY = 0;
+          } else {
+            // Container taller than scene - letterboxed top/bottom
+            scale = canvasRect.width / SCENE_DIMENSIONS.width;
+            const scaledHeight = SCENE_DIMENSIONS.height * scale;
+            offsetX = 0;
+            offsetY = (canvasRect.height - scaledHeight) / 2;
+          }
+          
+          setSceneTransform({ scale, offsetX, offsetY });
+        };
         
-        // Center the scaled scene within the canvas
-        const scaledWidth = SCENE_DIMENSIONS.width * scale;
-        const scaledHeight = SCENE_DIMENSIONS.height * scale;
-        const centerX = (canvasWidth - scaledWidth) / 2;
-        const centerY = (canvasHeight - scaledHeight) / 2;
-        
-        container.x = centerX;
-        container.y = centerY;
-        container.scale.set(scale);
+        updateTransformForLabels();
+        window.addEventListener('resize', updateTransformForLabels);
         
         // Start render loop
         let lastTime = performance.now();
@@ -254,10 +285,17 @@ export function TacticalCouncilChamber({
         };
         
         animationFrameRef.current = requestAnimationFrame(animate);
+        
+        console.log('[TacticalCouncilChamber] ✓ Scene ready');
         setIsReady(true);
         
+        // Cleanup resize listener
+        return () => {
+          window.removeEventListener('resize', updateTransformForLabels);
+        };
+        
       } catch (err) {
-        console.error('Failed to initialize tactical council scene:', err);
+        console.error('[TacticalCouncilChamber] Failed to initialize:', err);
         setError(err instanceof Error ? err : new Error('Unknown error'));
       }
     };
@@ -290,41 +328,9 @@ export function TacticalCouncilChamber({
     }
   }, [chamberState, isReady]);
   
-  // Handle resize and layout updates
-  useEffect(() => {
-    if (!appRef.current || !rendererRef.current || !canvasRef.current) return;
-    
-    const updateLayout = () => {
-      const container = rendererRef.current!.getContainer();
-      const canvasWidth = canvasRef.current!.clientWidth;
-      const canvasHeight = canvasRef.current!.clientHeight;
-      
-      // Calculate scale to fit scene in canvas while maintaining aspect ratio
-      const scaleX = canvasWidth / SCENE_DIMENSIONS.width;
-      const scaleY = canvasHeight / SCENE_DIMENSIONS.height;
-      const scale = Math.min(scaleX, scaleY) * 0.9; // 90% fill for padding
-      
-      // Center the scaled scene within the canvas
-      const scaledWidth = SCENE_DIMENSIONS.width * scale;
-      const scaledHeight = SCENE_DIMENSIONS.height * scale;
-      const centerX = (canvasWidth - scaledWidth) / 2;
-      const centerY = (canvasHeight - scaledHeight) / 2;
-      
-      container.x = centerX;
-      container.y = centerY;
-      container.scale.set(scale);
-      
-      // Store transform for HTML label positioning
-      setSceneTransform({ scale, offsetX: centerX, offsetY: centerY });
-    };
-    
-    // Update immediately when layout changes
-    updateLayout();
-    
-    // Also update on window resize
-    window.addEventListener('resize', updateLayout);
-    return () => window.removeEventListener('resize', updateLayout);
-  }, [isReady, layout]);
+  // REMOVED: Old resize handler that applied scale transforms
+  // The new approach uses CSS object-fit and fixed canvas dimensions
+  // Label transform updates are handled in the init effect
   
   // Error or unsupported fallback
   if (error || !enablePixelScene) {

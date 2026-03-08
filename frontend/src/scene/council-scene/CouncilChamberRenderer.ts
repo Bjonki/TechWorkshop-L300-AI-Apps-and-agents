@@ -170,17 +170,23 @@ export class CouncilChamberRenderer {
   async initialize(): Promise<void> {
     const layers = this.composition.getLayers();
     
+    console.log('[CouncilChamberRenderer] Initializing layers...');
+    
     // Initialize all layer renderers
     this.backgroundLayer.initialize(layers.backgroundWall);
     this.architectureLayer.initialize(layers.architectureBack);
     this.floorLayer.initialize(layers.floorTiles, layers.platformShadow, layers.platform);
     this.foregroundLayer.initialize(layers.foreground);
     
+    console.log('[CouncilChamberRenderer] Layers initialized');
+    
     // Initialize particle effects
     this.initializeParticles();
     
     // Initial state
     this.updateLayout();
+    
+    console.log('[CouncilChamberRenderer] ✓ Ready');
   }
   
   update(deltaMs: number): void {

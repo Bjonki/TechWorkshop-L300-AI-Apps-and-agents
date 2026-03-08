@@ -165,6 +165,8 @@ export class TacticalChamberComposition {
   constructor() {
     this.root = new Container();
     this.root.label = 'tactical-chamber-composition';
+    // CRITICAL: Enable sortable children so zIndex values are respected
+    this.root.sortableChildren = true;
     
     // Create all layer containers
     this.layers = {

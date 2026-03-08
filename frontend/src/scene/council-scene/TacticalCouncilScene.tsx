@@ -219,14 +219,17 @@ function TacticalSceneInner({
    *   - Session status badge (upper right)
    *   - Notifications
    * 
-   * HUD regions (top/bottom) do NOT overlap the scene.
-   * They are laid out in a flex column to guarantee separation.
+   * HUD regions (top/bottom) OVERLAY the scene as fixed-position panels.
+   * The scene fills the entire viewport for guaranteed visibility.
+   * 
+   * LAYOUT FIX: Changed from flex column to absolute positioning.
+   * This ensures the PixiJS canvas always has full viewport dimensions,
+   * with HUD overlaid on top rather than controlling scene sizing.
    */
   
   return (
     <div className={cn(
-      'relative w-full h-full min-h-screen',
-      'flex flex-col',
+      'relative w-full h-screen overflow-hidden',
       'bg-kingdom-bg',
       className
     )}>
@@ -255,43 +258,39 @@ function TacticalSceneInner({
       )}
       
       {/* 
-        LAYER C: Structured Content (z-10)
-        Main layout: Top HUD -> Scene -> Bottom HUD
-        Uses flex column to guarantee NO OVERLAP between HUD and scene.
-        The PixiJS scene fills the remaining space between HUD regions.
+        LAYER C: Scene (z-10)
+        PixiJS tactical chamber fills the entire viewport.
+        HUD overlays on top instead of pushing the scene.
       */}
-      <div className="relative z-10 flex flex-col h-full">
+      <div className="absolute inset-0 z-10">
         {/* 
-          TOP HUD REGION (fixed height)
-          Owned by: headerContent slot
-          Contains: navigation, title, objective bar
+          PixiJS Scene Canvas
+          The tactical chamber with agents.
+          Labels rendered inside as HTML overlays at z-15.
+          Owned by: TacticalCouncilChamber
         */}
-        {headerContent && (
-          <div 
-            className="flex-shrink-0"
-            style={{ height: `${layout.hudRegions.top.height}px` }}
-          >
-            {headerContent}
-          </div>
-        )}
+        <TacticalCouncilChamber
+          config={config}
+          members={members}
+          respondingMemberIds={respondingMemberIds}
+          activeSpeakerId={activeSpeakerId}
+          isProcessing={isProcessing}
+          councilState={councilState}
+          enablePixelScene={enablePixelScene}
+          onRefreshInsights={onRefreshInsights}
+        />
         
         {/* 
-          SCENE REGION (fills available space)
-          Contains: PixiJS tactical chamber, side panels, overlays
-          The chamber manages its own entity labels at z-15.
+          LAYER D: Side panels and overlays (z-20)
+          Optional panels that float over the scene edges.
         */}
-        <div className="flex-1 relative min-h-0">
-          {/* 
-            LAYER D: Side panels and overlays (z-20)
-            Optional panels that float over the scene edges.
-          */}
-          <div className="absolute inset-0 flex pointer-events-none z-20">
-            {/* Left panel */}
-            {leftPanel && (
-              <div className="flex-shrink-0 w-64 xl:w-80 p-4 pointer-events-auto">
-                {leftPanel}
-              </div>
-            )}
+        <div className="absolute inset-0 flex pointer-events-none z-20">
+          {/* Left panel */}
+          {leftPanel && (
+            <div className="flex-shrink-0 w-64 xl:w-80 p-4 pointer-events-auto">
+              {leftPanel}
+            </div>
+          )}
             
             {/* Center spacer with overlay */}
             <div className="flex-1 flex items-center justify-center">
@@ -303,55 +302,51 @@ function TacticalSceneInner({
             </div>
             
             {/* Right panel */}
-            {rightPanel && (
-              <div className="flex-shrink-0 w-64 xl:w-80 p-4 pointer-events-auto">
-                {rightPanel}
-              </div>
-            )}
-          </div>
-          
-          {/* 
-            PixiJS Scene Canvas (z-10)
-            The tactical chamber with agents.
-            Labels rendered inside as HTML overlays at z-15.
-            Owned by: TacticalCouncilChamber
-          */}
-          <div className="absolute inset-0 z-10">
-            <TacticalCouncilChamber
-              config={config}
-              members={members}
-              respondingMemberIds={respondingMemberIds}
-              activeSpeakerId={activeSpeakerId}
-              isProcessing={isProcessing}
-              councilState={councilState}
-              enablePixelScene={enablePixelScene}
-              onRefreshInsights={onRefreshInsights}
-            />
-          </div>
+          {rightPanel && (
+            <div className="flex-shrink-0 w-64 xl:w-80 p-4 pointer-events-auto">
+              {rightPanel}
+            </div>
+          )}
         </div>
-        
-        {/* 
-          BOTTOM HUD REGION (auto height, max constrained)
-          Owned by: footerContent slot
-          Contains: agent roster, recommendations, messages, command console
-          Uses backdrop blur to separate from scene visually.
-        */}
-        {footerContent && (
-          <div 
-            className="flex-shrink-0 bg-kingdom-bg/95 backdrop-blur-sm border-t border-kingdom-gold/10"
-            style={{ maxHeight: `${layout.hudRegions.bottom.height}px` }}
-          >
-            {footerContent}
-          </div>
-        )}
       </div>
       
       {/* 
-        LAYER E: Floating UI elements (z-30)
+        TOP HUD OVERLAY (z-40)
+        Anchored at top of viewport.
+        Owned by: headerContent slot
+        Contains: navigation, title, objective bar
+      */}
+      {headerContent && (
+        <div 
+          className="absolute top-0 left-0 right-0 z-40 bg-kingdom-bg/90 backdrop-blur-sm"
+        >
+          {headerContent}
+        </div>
+      )}
+      
+      {/* 
+        BOTTOM HUD OVERLAY (z-40)
+        Anchored at bottom of viewport.
+        Owned by: footerContent slot
+        Contains: agent roster, recommendations, messages, command console
+        Uses backdrop blur to separate from scene visually.
+        Max height with scroll for overflow content.
+      */}
+      {footerContent && (
+        <div 
+          className="absolute bottom-0 left-0 right-0 z-40 bg-kingdom-bg/95 backdrop-blur-sm border-t border-kingdom-gold/10 overflow-y-auto"
+          style={{ maxHeight: `${layout.hudRegions.bottom.height}px` }}
+        >
+          {footerContent}
+        </div>
+      )}
+      
+      {/* 
+        LAYER E: Floating UI elements (z-50)
         Session status badge, notifications.
         These float above everything but don't block HUD input.
       */}
-      <div className="absolute top-4 right-4 z-30">
+      <div className="absolute top-4 right-4 z-50">
         <SessionStatusBadge
           state={councilState}
           isProcessing={isProcessing}
