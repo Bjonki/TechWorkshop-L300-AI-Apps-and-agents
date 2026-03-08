@@ -1,10 +1,32 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Chatbot</title>
+    <title>Chatbot (Legacy)</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- DEPRECATED: This is a legacy chat interface. The primary UI is Agent Kingdom at http://localhost:3000 -->
     <style>
+        /* Legacy Deprecation Banner */
+        .deprecation-banner {
+            background: linear-gradient(90deg, #b91c1c, #dc2626);
+            color: white;
+            padding: 12px 20px;
+            text-align: center;
+            font-family: system-ui, sans-serif;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+        }
+        .deprecation-banner a {
+            color: #fcd34d;
+            text-decoration: underline;
+            font-weight: 600;
+        }
+        .deprecation-spacer {
+            height: 48px;
+        }
         html, body {
             height: 100%;
             margin: 0;
@@ -228,10 +250,17 @@
     </style>
 </head>
 <body>
+    <!-- DEPRECATED: Legacy chat interface -->
+    <div class="deprecation-banner">
+        <strong>⚠️ DEPRECATED:</strong> This is a legacy chat interface. 
+        <a href="http://localhost:3000">Switch to Agent Kingdom →</a>
+    </div>
+    <div class="deprecation-spacer"></div>
+    
     <div class="main-container">
         <div class="chatbot-container">
             <div class="chat-card">
-                <div class="chat-header">Chatbot</div>
+                <div class="chat-header">Chatbot (Legacy)</div>
                 <div id="chat"></div>
                 <div class="input-area">
                     <input id="messageInput" type="text" autocomplete="off" placeholder="Type your message..."/>

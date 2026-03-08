@@ -3,7 +3,7 @@ Title: Agent Architecture
 Version: 1.1.0  
 Status: Active  
 Owner: Platform Team  
-Last Updated: 2026-03-07  
+Last Updated: 2026-03-08  
 Source of Truth: This document  
 Supersedes: None  
 ---
@@ -26,10 +26,10 @@ flowchart TD
     end
 
     subgraph Agents
-        D --> E[InventoryAgent]
-        D --> F[CartAgent]
-        D --> G[LoyaltyAgent]
-        D --> H[InteriorAgent]
+        D --> E[KnowledgeAgent]
+        D --> F[ProvisioningAgent]
+        D --> G[GovernanceAgent]
+        D --> H[PlanningAgent]
         D --> I[HandoffAgent]
     end
 
@@ -192,10 +192,10 @@ Available agent initializers in `src/app/agents/`:
 | Agent | Purpose |
 |-------|--------|
 | `orchestrator_initializer.py` | Main orchestrator |
-| `inventory_agent_initializer.py` | Inventory queries |
-| `cart_agent_initializer.py` | Cart operations |
-| `loyalty_agent_initializer.py` | Loyalty program |
-| `interior_agent_initializer.py` | Design recommendations |
+| `knowledge_agent_initializer.py` | Knowledge queries |
+| `provisioning_agent_initializer.py` | Provisioning operations |
+| `governance_agent_initializer.py` | Governance program |
+| `planning_agent_initializer.py` | Planning recommendations |
 | `handoff_agent_initializer.py` | Agent handoff orchestration |
 
 ## A2A Protocol Integration

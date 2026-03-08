@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <circle cx="50" cy="50" r="48" fill="#2e220f" stroke="#f59e0b" stroke-width="2"/>
+  <ellipse cx="50" cy="50" rx="30" ry="20" stroke="#fcd34d" stroke-width="2" fill="none"/>
+  <circle cx="50" cy="50" r="10" fill="#f59e0b"/>
+  <circle cx="50" cy="50" r="5" fill="#2e220f"/>
+  <path d="M25 50C25 50 35 30 50 30C65 30 75 50 75 50" stroke="#f59e0b" stroke-width="2" fill="none"/>
+  <path d="M30 65L35 60M70 65L65 60" stroke="#fcd34d" stroke-width="2" stroke-linecap="round"/>
+</svg>

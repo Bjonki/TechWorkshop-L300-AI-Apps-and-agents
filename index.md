@@ -13,8 +13,8 @@ This lab teaches you how to design and build AI applications and agents using Mi
 This lab has exercises on:
 
 * Deploy and configure resources
-* Implement a multimodal AI shopping assistant
-* Extend the shopping assistant using the A2A Protocol
+* Implement a multimodal AI engineering assistant
+* Extend the engineering assistant using the A2A Protocol
 * Observe model utilization in Microsoft Foundry
 * Agentic DevOps
 * Red Teaming AI Agents

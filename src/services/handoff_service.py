@@ -25,7 +25,7 @@ class IntentClassification(BaseModel):
     """Structured output for intent classification."""
     model_config = {"extra": "forbid", "additionalProperties": False}
     domain: str = Field(
-        description="Target domain: orchestrator, interior_agent, inventory_agent, loyalty_agent, or cart_agent"
+        description="Target domain: orchestrator, planning_agent, knowledge_agent, governance_agent, or provisioning_agent"
     )
     is_domain_change: bool = Field(
         description="Whether this represents a change from the current domain"
@@ -46,20 +46,20 @@ AGENT_DOMAINS = {
         "name": "Workbench Orchestrator",
         "description": "Engineering tasks, architecture, planning, debugging, code review, documentation"
     },
-    "interior_agent": {
-        "name": "Interior Design Specialist",
+    "planning_agent": {
+        "name": "Planning Agent",
         "description": "Room design, color schemes, furniture recommendations, image creation"
     },
-    "inventory_agent": {
-        "name": "Inventory Specialist",
+    "knowledge_agent": {
+        "name": "Knowledge Agent",
         "description": "Product availability, stock levels, inventory checks"
     },
-    "loyalty_agent": {
-        "name": "Loyalty Specialist",
+    "governance_agent": {
+        "name": "Governance Agent",
         "description": "Discounts, promotions, loyalty programs, customer benefits"
     },
-    "cart_agent": {
-        "name": "Cart Manager Specialist",
+    "provisioning_agent": {
+        "name": "Provisioning Agent",
         "description": "Shopping cart operations, adding/removing items, cart viewing, checkout assistance"
     }
 }

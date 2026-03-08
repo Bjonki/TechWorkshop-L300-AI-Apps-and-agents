@@ -1,14 +1,17 @@
 ---
-Title: Frontend Architecture  
+Title: Legacy Frontend Architecture  
 Version: 1.1.0  
-Status: Active  
+Status: Deprecated  
 Owner: Platform Team  
-Last Updated: 2026-03-07  
+Last Updated: 2026-03-08  
 Source of Truth: This document  
 Supersedes: None  
+Note: This documents the legacy Jinja2/Vanilla JS frontend at `/legacy`. For the primary frontend, see `frontend/` (Next.js Agent Kingdom).
 ---
 
-# Frontend Architecture
+# Legacy Frontend Architecture
+
+> **Note:** This document describes the **legacy frontend** served at `/legacy`. The **primary frontend** is the Next.js Agent Kingdom application at `frontend/`.
 
 ```mermaid
 flowchart TD

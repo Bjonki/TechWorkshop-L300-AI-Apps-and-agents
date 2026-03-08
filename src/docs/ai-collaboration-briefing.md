@@ -3,9 +3,10 @@ Title: AI Collaboration Briefing
 Version: 1.1.0  
 Status: Active  
 Owner: Platform Team  
-Last Updated: 2026-03-07  
+Last Updated: 2026-03-08  
 Source of Truth: This document  
 Supersedes: None  
+Note: This briefing focuses on the A2A runtime (port 8001). The primary frontend is the Next.js Agent Kingdom at `frontend/` (port 3000).
 ---
 
 # AI Collaboration Briefing
@@ -60,7 +61,8 @@ This is a **Microsoft Foundry AI Workshop** demonstrating AI agent development w
 
 | Component | Technology | Location |
 |-----------|------------|----------|
-| **Frontend** | HTML + Vanilla JS + CSS | `src/a2a/templates/`, `src/a2a/static/` |
+| **Primary Frontend** | Next.js 14 (App Router) | `frontend/` (port 3000) |
+| **Legacy Frontend** | HTML + Vanilla JS + CSS | `src/a2a/templates/`, `src/a2a/static/` (deprecated, at `/legacy`) |
 | **Backend** | FastAPI + Uvicorn | `src/a2a/main.py`, `src/a2a/api/` |
 | **Agent** | Microsoft Agent Framework | `src/a2a/agent/` |
 | **A2A Protocol** | A2A SDK | `src/a2a/agent/a2a_server.py` |

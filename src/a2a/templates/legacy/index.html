@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Engineering Workbench (Legacy)</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=20260306a">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body data-theme="workbench">
+    <!-- DEPRECATED: This is a legacy interface. Use the Agent Kingdom frontend at http://localhost:3000 -->
+    <!-- Legacy Deprecation Banner -->
+    <div style="background: linear-gradient(90deg, #b91c1c, #dc2626); color: white; padding: 12px 20px; text-align: center; font-family: system-ui, sans-serif; position: fixed; top: 0; left: 0; right: 0; z-index: 9999;">
+        <strong>⚠️ DEPRECATED:</strong> This is a legacy interface. 
+        <a href="http://localhost:3000" style="color: #fcd34d; text-decoration: underline; font-weight: 600;">
+            Switch to Agent Kingdom →
+        </a>
+    </div>
+    <div style="height: 48px;"></div>
+    <!-- End Legacy Deprecation Banner -->
+
+    <!-- Workbench Shell Wrapper -->
+    <div class="wb-shell">
+
+    <!-- Decorative Workbench Topbar -->
+    <div class="wb-topbar" aria-hidden="true">
+        <div class="wb-brand">
+            <span class="wb-mark" aria-hidden="true"></span>
+            <span class="wb-title">Agentic Engineering Workbench</span>
+        </div>
+        <div class="wb-theme-switch">
+            <button class="wb-theme-btn" data-set-theme="workbench" type="button">Workbench</button>
+            <button class="wb-theme-btn" data-set-theme="blueprint" type="button">Blueprint</button>
+            <button class="wb-theme-btn" data-set-theme="neon" type="button">Neon</button>
+        </div>
+        <div class="wb-status">
+            <span class="wb-dot" aria-hidden="true"></span>
+            <span class="wb-status-text">Agent Online</span>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         WORKBENCH SIDEBAR - Mission Control Panels
+         ═══════════════════════════════════════════════════════════════════ -->
+    <aside class="wb-sidebar">
+        <!-- Current Mission Panel -->
+        <section class="wb-panel wb-mission-panel">
+            <div class="wb-panel-header">
+                <span class="wb-panel-icon"><i class="fas fa-crosshairs"></i></span>
+                <h3 class="wb-panel-title">Current Mission</h3>
+            </div>
+            <div class="wb-panel-content">
+                <div class="wb-mission-status">
+                    <span class="wb-status-badge wb-status-idle">Idle</span>
+                </div>
+                <p class="wb-mission-objective" id="wb-mission-objective">
+                    No active mission. Start a conversation to define your objective.
+                </p>
+                <div class="wb-mission-meta">
+                    <div class="wb-meta-item">
+                        <span class="wb-meta-label">Started</span>
+                        <span class="wb-meta-value" id="wb-mission-started">--:--</span>
+                    </div>
+                    <div class="wb-meta-item">
+                        <span class="wb-meta-label">Turns</span>
+                        <span class="wb-meta-value" id="wb-mission-turns">0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Active Agents Panel -->
+        <section class="wb-panel wb-agents-panel">
+            <div class="wb-panel-header">
+                <span class="wb-panel-icon"><i class="fas fa-users-cog"></i></span>
+                <h3 class="wb-panel-title">Active Agents</h3>
+            </div>
+            <div class="wb-panel-content">
+                <ul class="wb-agent-list" id="wb-agent-list">
+                    <li class="wb-agent-item">
+                        <span class="wb-agent-indicator wb-agent-idle"></span>
+                        <span class="wb-agent-name">Handoff Agent</span>
+                        <span class="wb-agent-role">Orchestrator</span>
+                    </li>
+                    <li class="wb-agent-item">
+                        <span class="wb-agent-indicator wb-agent-standby"></span>
+                        <span class="wb-agent-name">Shopper Agent</span>
+                        <span class="wb-agent-role">Customer</span>
+                    </li>
+                    <li class="wb-agent-item">
+                        <span class="wb-agent-indicator wb-agent-standby"></span>
+                        <span class="wb-agent-name">Inventory Agent</span>
+                        <span class="wb-agent-role">Stock</span>
+                    </li>
+                    <li class="wb-agent-item">
+                        <span class="wb-agent-indicator wb-agent-standby"></span>
+                        <span class="wb-agent-name">Interior Design</span>
+                        <span class="wb-agent-role">Recs</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Session Mode Panel -->
+        <section class="wb-panel wb-session-panel">
+            <div class="wb-panel-header">
+                <span class="wb-panel-icon"><i class="fas fa-sliders-h"></i></span>
+                <h3 class="wb-panel-title">Session Mode</h3>
+            </div>
+            <div class="wb-panel-content">
+                <div class="wb-mode-selector">
+                    <button class="wb-mode-btn wb-mode-active" data-mode="assistant" type="button">
+                        <i class="fas fa-comments"></i>
+                        <span>Assist</span>
+                    </button>
+                    <button class="wb-mode-btn" data-mode="autonomous" type="button">
+                        <i class="fas fa-robot"></i>
+                        <span>Auto</span>
+                    </button>
+                    <button class="wb-mode-btn" data-mode="debug" type="button">
+                        <i class="fas fa-bug"></i>
+                        <span>Debug</span>
+                    </button>
+                </div>
+                <div class="wb-session-info">
+                    <div class="wb-info-row">
+                        <span class="wb-info-label">Session ID</span>
+                        <code class="wb-info-code" id="wb-session-id">--</code>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="wb-main">
+        <!-- Phase Strip - Plan/Execute/Review -->
+        <div class="wb-phase-strip">
+            <button class="wb-phase-btn" data-phase="plan" type="button">
+                <span class="wb-phase-number">1</span>
+                <span class="wb-phase-label">Plan</span>
+            </button>
+            <div class="wb-phase-connector"></div>
+            <button class="wb-phase-btn wb-phase-current" data-phase="execute" type="button">
+                <span class="wb-phase-number">2</span>
+                <span class="wb-phase-label">Execute</span>
+            </button>
+            <div class="wb-phase-connector"></div>
+            <button class="wb-phase-btn" data-phase="review" type="button">
+                <span class="wb-phase-number">3</span>
+                <span class="wb-phase-label">Review</span>
+            </button>
+        </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <a href="/" class="logo" style="text-decoration: none; color: inherit;">
+                    <i class="fas fa-cube" aria-hidden="true"></i>
+                    <h1>Engineering Workbench</h1>
+                </a>
+                <div class="header-actions">
+                    <button id="new-conversation-btn" class="new-conversation-btn" title="Start a new conversation">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                        <span>New Chat</span>
+                    </button>
+                    <div class="agent-status">
+                        <span class="status-indicator" id="status-indicator"></span>
+                        <span id="status-text">Connecting...</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Chat Area -->
+        <main class="main-content">
+            <div class="chat-container">
+                <!-- Welcome Message -->
+                <div class="welcome-message" id="welcome-message">
+                    <div class="welcome-content">
+                        <i class="fas fa-suitcase-rolling" aria-hidden="true"></i>
+                        <h2>Welcome to Your Agentic Engineering Workbench!</h2>
+                        <p>I'm a multi-role engineering assistant powered by Microsoft Agent Framework. I can help you with:</p>
+                        <div class="features" role="list">
+                            <div class="feature" role="listitem">
+                                <i class="fas fa-circle-info" aria-hidden="true"></i>
+                                <span>Architecture & Planning</span>
+                            </div>
+                            <div class="feature" role="listitem">
+                                <i class="fas fa-thumbs-up" aria-hidden="true"></i>
+                                <span>Code Review & Debugging</span>
+                            </div>
+                            <div class="feature" role="listitem">
+                                <i class="fas fa-pepper-hot" aria-hidden="true"></i>
+                                <span>Documentation & Briefings</span>
+                            </div>
+                        </div>
+                        <!-- Decorative Section Label -->
+                        <div class="wb-section-label" aria-hidden="true">
+                            <span class="wb-section-tag">TRY ASKING ME</span>
+                        </div>
+
+                        <div class="example-prompts">
+                            <h3>Try asking me:</h3>
+                            <div class="prompt-examples">
+                                <button class="example-btn" onclick="sendExample(this)">
+                                    "Help me architect a microservices deployment for this project."
+                                </button>
+                                <button class="example-btn" onclick="sendExample(this)">
+                                    "Review this code for potential security issues."
+                                </button>
+                                <button class="example-btn" onclick="sendExample(this)">
+                                    "Generate a technical design document for a new feature."
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Messages -->
+                <div class="messages" id="messages"></div>
+                
+                <!-- Typing Indicator -->
+                <div class="typing-indicator" id="typing-indicator" style="display: none;">
+                    <div class="typing-bubble">
+                        <div class="typing-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Input Area -->
+        <footer class="input-area">
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <textarea 
+                        id="message-input" 
+                        placeholder="Ask me about architecture, planning, building, reviewing, debugging, or documentation..."
+                        rows="1"
+                        maxlength="2000"
+                        aria-label="Type your message"
+                    ></textarea>
+                    <button id="send-button" class="send-button" disabled aria-label="Send message">
+                        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="input-footer">
+                    <div class="char-counter">
+                        <span id="char-count">0</span>/2000
+                    </div>
+                    <div class="powered-by">
+                        Powered by <strong>Microsoft Agent Framework</strong> &amp; <strong>A2A Protocol</strong>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div><!-- /.container -->
+
+    </div><!-- /.wb-main -->
+    </div><!-- /.wb-shell -->
+
+    <!-- Scripts -->
+    <script src="/static/js/chat.js?v=20260305"></script>
+    <script src="/static/js/theme-switcher.js?v=20260305d" defer></script>
+</body>
+</html>

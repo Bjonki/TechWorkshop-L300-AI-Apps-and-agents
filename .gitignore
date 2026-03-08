@@ -45,6 +45,10 @@ out/
 *.swp
 *.swo
 
+# Azure deployment logs
+webapp_logs/
+webapp_logs.zip
+
 # Secret files
 .env
 .env.*

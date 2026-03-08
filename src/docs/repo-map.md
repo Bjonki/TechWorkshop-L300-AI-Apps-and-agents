@@ -3,7 +3,7 @@ Title: Repository Map
 Version: 1.1.0  
 Status: Active  
 Owner: Platform Team  
-Last Updated: 2026-03-07  
+Last Updated: 2026-03-08  
 Source of Truth: This document  
 Supersedes: NAMING-INVENTORY.md  
 ---
@@ -43,6 +43,7 @@ flowchart TD
 │   │   ├── agent/                    # Agent implementations
 │   │   │   ├── a2a_server.py         # A2A protocol server wrapper
 │   │   │   ├── agent_executor.py     # Agent execution logic
+│   │   │   ├── orchestration.py      # Pipeline orchestration logic
 │   │   │   └── orchestrator.py       # Main orchestrator (WorkbenchOrchestrator)
 │   │   ├── api/                      # API routes
 │   │   │   └── chat.py               # Chat endpoint handlers
@@ -57,11 +58,12 @@ flowchart TD
 │   ├── app/                          # Application components
 │   │   └── agents/                   # Agent initializers
 │   │       ├── agent_initializer.py
+│   │       ├── agent_processor.py    # Agent processing utilities
 │   │       ├── orchestrator_initializer.py
-│   │       ├── inventory_agent_initializer.py
-│   │       ├── cart_agent_initializer.py
-│   │       ├── loyalty_agent_initializer.py
-│   │       ├── interior_agent_initializer.py
+│   │       ├── knowledge_agent_initializer.py
+│   │       ├── provisioning_agent_initializer.py
+│   │       ├── governance_agent_initializer.py
+│   │       ├── planning_agent_initializer.py
 │   │       └── handoff_agent_initializer.py
 │   │
 │   ├── data/                         # Data files
@@ -69,10 +71,10 @@ flowchart TD
 │   │
 │   ├── prompts/                      # Agent prompt templates
 │   │   ├── orchestrator_prompt.txt
-│   │   ├── cart_agent_prompt.txt
-│   │   ├── loyalty_agent_prompt.txt
-│   │   ├── inventory_agent_prompt.txt
-│   │   ├── interior_agent_prompt.txt
+│   │   ├── knowledge_agent_prompt.txt
+│   │   ├── provisioning_agent_prompt.txt
+│   │   ├── governance_agent_prompt.txt
+│   │   ├── planning_agent_prompt.txt
 │   │   ├── handoff_agent_prompt.txt
 │   │   ├── ai_search_tool_prompt.txt
 │   │   └── discount_logic_prompt.txt

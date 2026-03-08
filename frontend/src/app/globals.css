@@ -1,0 +1,201 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Font imports - using system fonts with fantasy-style fallbacks */
+:root {
+  --font-display: 'Georgia', 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', 'Consolas', monospace;
+}
+
+/* Base styles */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    @apply bg-kingdom-bg text-kingdom-text antialiased;
+    font-family: var(--font-body);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+
+  code, pre {
+    font-family: var(--font-mono);
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-kingdom-bg;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-kingdom-gold/20 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-kingdom-gold/40;
+  }
+
+  /* Selection color */
+  ::selection {
+    @apply bg-kingdom-arcane/30 text-kingdom-text;
+  }
+}
+
+/* Component utilities */
+@layer components {
+  /* Kingdom card base */
+  .kingdom-card {
+    @apply bg-kingdom-surface rounded-xl border border-kingdom-gold/20 shadow-kingdom-card;
+  }
+
+  /* Glow effects */
+  .glow-gold {
+    box-shadow: 0 0 20px rgba(212, 168, 83, 0.3);
+  }
+
+  .glow-arcane {
+    box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
+  }
+
+  /* Badge styles */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+
+  .badge-gold {
+    @apply bg-kingdom-gold/20 text-kingdom-gold border border-kingdom-gold/30;
+  }
+
+  .badge-arcane {
+    @apply bg-kingdom-arcane/20 text-kingdom-arcane-light border border-kingdom-arcane/30;
+  }
+
+  /* Button base */
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-medium text-sm transition-colors;
+    @apply focus:outline-none focus:ring-2 focus:ring-kingdom-gold/50;
+  }
+
+  .btn-primary {
+    @apply bg-kingdom-gold text-kingdom-bg hover:bg-kingdom-gold-light active:bg-kingdom-gold-dark;
+  }
+
+  .btn-secondary {
+    @apply bg-kingdom-surface text-kingdom-text border border-kingdom-gold/30;
+    @apply hover:bg-kingdom-elevated hover:border-kingdom-gold/50;
+  }
+
+  .btn-ghost {
+    @apply text-kingdom-muted hover:text-kingdom-text hover:bg-kingdom-bg/50;
+  }
+
+  /* Input base */
+  .input {
+    @apply w-full px-4 py-2.5 rounded-lg text-sm;
+    @apply bg-kingdom-bg border border-kingdom-gold/20;
+    @apply text-kingdom-text placeholder-kingdom-dim;
+    @apply focus:outline-none focus:border-kingdom-gold/50 focus:ring-1 focus:ring-kingdom-gold/30;
+    @apply transition-colors;
+  }
+}
+
+/* Animation utilities */
+@layer utilities {
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .animate-glow-pulse {
+    animation: glow-pulse 2s ease-in-out infinite;
+  }
+
+  /* Line clamp utilities */
+  .line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Scrollbar utilities */
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Keyframe animations */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes fade-in-up {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.5s ease-out forwards;
+}

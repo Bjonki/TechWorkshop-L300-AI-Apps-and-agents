@@ -112,21 +112,21 @@ def agentPrompt(agent_name: str) -> str:
     Returns the appropriate agent prompt based on the agent name.
     
     Args:
-        agent_name: One of 'orchestrator', 'loyalty_agent', 'discount_logic', 'interior_agent', or 'inventory'
+        agent_name: One of 'orchestrator', 'governance_agent', 'discount_logic', 'planning_agent', or 'knowledge'
     """
     prompt_files = {
         "orchestrator": "orchestrator_prompt.txt",
-        "loyalty_agent": "loyalty_agent_prompt.txt",
+        "governance_agent": "governance_agent_prompt.txt",
         "discount_logic": "discount_logic_prompt.txt",
-        "interior_agent": "interior_agent_prompt.txt",
-        "inventory": "inventory_agent_prompt.txt"
+        "planning_agent": "planning_agent_prompt.txt",
+        "knowledge": "knowledge_agent_prompt.txt"
     }
     
     agent_name_lower = agent_name.lower()
     if agent_name_lower in prompt_files:
         return read_prompt_file(prompt_files[agent_name_lower])
     else:
-        return f"Unknown agent name: {agent_name}. Valid options are: orchestrator, loyalty_agent, discount_logic, interior_agent, inventory"
+        return f"Unknown agent name: {agent_name}. Valid options are: orchestrator, governance_agent, discount_logic, planning_agent, knowledge"
 
 if __name__ == "__main__":
     mcp.run(transport="sse")

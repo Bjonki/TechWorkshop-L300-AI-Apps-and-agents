@@ -5,9 +5,10 @@ from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from dotenv import load_dotenv
 
 from api.chat import router as chat_router
@@ -65,21 +66,45 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+# Configure CORS for frontend development
+# Allows localhost:3000 (Next.js frontend) to communicate with the backend
+cors_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
+)
+
 # Mount static files
 static_path = Path(__file__).parent / "static"
 app.mount("/static", StaticFiles(directory=static_path), name="static")
 
-# Setup templates
-templates_path = Path(__file__).parent / "templates"
+# Setup templates (legacy templates moved to legacy/ subfolder)
+templates_path = Path(__file__).parent / "templates" / "legacy"
 templates = Jinja2Templates(directory=templates_path)
+
+# Frontend URL for redirects
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 
 # Include API routes
 app.include_router(chat_router, prefix="/api")
 
 
-@app.get("/", response_class=HTMLResponse)
-async def read_root(request: Request):
-    """Serve the main chat interface"""
+@app.get("/")
+async def read_root():
+    """Redirect to the primary Agent Kingdom frontend"""
+    return RedirectResponse(url=FRONTEND_URL, status_code=302)
+
+
+@app.get("/legacy", response_class=HTMLResponse)
+async def read_legacy(request: Request):
+    """Serve the legacy workbench interface (deprecated)"""
     return templates.TemplateResponse("index.html", {"request": request})
 
 

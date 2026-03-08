@@ -1,6 +1,52 @@
+This repository uses the Agentic Engineering Workbench governance system.
+
+See: AI_GOVERNANCE_INDEX.md
+
+For the vision of this project see: GRAND_IDEA.md
+
 # Project
 
 This lab teaches you how to design and build AI applications and agents using Microsoft Foundry. You will learn how to create AI-powered applications that can interact with users, process natural language, and perform tasks based on user guidance. You will also learn how to monitor, troubleshoot, and perform red teaming activities against agents.
+
+## Quick Start
+
+### Prerequisites
+- Python 3.11+
+- Node.js 18+
+- Azure CLI (for cloud features)
+
+### Running the Application
+
+**1. Start the Backend API (port 8001):**
+```bash
+cd src
+python -m venv .venv
+.venv\Scripts\Activate.ps1  # Windows
+# source .venv/bin/activate  # Linux/Mac
+pip install -r requirements.txt
+python a2a/main.py
+```
+
+**2. Start the Frontend (port 3000):**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+**3. Open the Application:**
+- **Primary UI (Agent Kingdom):** http://localhost:3000
+- **Backend API:** http://localhost:8001
+- **Legacy UI (deprecated):** http://localhost:8001/legacy
+
+### Environment Configuration
+
+Create `frontend/.env.local`:
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8001
+```
+
+Create `src/.env` (copy from `src/env_sample.txt`).
 
 ## Step by Step Instructions
 

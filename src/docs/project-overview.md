@@ -3,7 +3,7 @@ Title: Project Overview
 Version: 1.1.0  
 Status: Active  
 Owner: Platform Team  
-Last Updated: 2026-03-07  
+Last Updated: 2026-03-08  
 Source of Truth: This document  
 Supersedes: None  
 ---
@@ -34,7 +34,7 @@ flowchart TB
         CHATAPI --> AGENT["WorkbenchOrchestrator"]
         A2AENDPOINT --> A2ASERVER["A2AServer"]
         A2ASERVER --> AGENT
-        AGENT --> SUBAGENTS["Sub-Agents<br/>Cart, Loyalty, Inventory..."]
+        AGENT --> SUBAGENTS["Sub-Agents<br/>Knowledge, Provisioning, Governance..."]
     end
 
     subgraph External["External Services"]

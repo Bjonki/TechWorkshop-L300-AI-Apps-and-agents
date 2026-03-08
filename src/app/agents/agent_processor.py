@@ -389,14 +389,14 @@ def create_function_tool_for_agent(agent_type: str) -> List[Any]:
 
     functions = []
 
-    if agent_type == "interior_agent":
+    if agent_type == "planning_agent":
         functions = [define_mcp_create_image, define_mcp_product_recommendations]
-    elif agent_type == "loyalty_agent":
+    elif agent_type == "governance_agent":
         functions = [define_mcp_calculate_discount]
-    elif agent_type == "inventory_agent":
+    elif agent_type == "knowledge_agent":
         functions = [define_mcp_inventory_check]
-    elif agent_type == "cart_agent":
-        # Cart manager uses conversation context, minimal tools needed
+    elif agent_type == "provisioning_agent":
+        # Provisioning agent uses conversation context, minimal tools needed
         functions = []
     elif agent_type == "orchestrator":
         # Orchestrator is a general assistant with product recommendations
