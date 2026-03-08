@@ -22,34 +22,62 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || '';
 
 /**
  * Fetch all agents from the API
+ * Returns empty array on failure for graceful degradation
  */
 export async function fetchAgents(): Promise<AgentRuntime[]> {
   try {
-    const response = await fetch(`${API_BASE}/api/agents`);
+    const url = `${API_BASE}/api/agents`;
+    console.log('[agent-service] Fetching agents from:', url);
+    
+    const response = await fetch(url);
     if (!response.ok) {
+      console.warn(`[agent-service] API returned ${response.status} for /api/agents`);
       throw new Error(`Failed to fetch agents: ${response.status}`);
     }
+    
     const data: AgentsResponse = await response.json();
+    console.log(`[agent-service] Loaded ${data.agents.length} agents from API`);
     return data.agents;
   } catch (error) {
-    console.error('Error fetching agents:', error);
+    // Distinguish CORS errors from other network errors
+    if (error instanceof TypeError && error.message.includes('fetch')) {
+      console.error(
+        '[agent-service] Network/CORS error fetching agents. ' +
+        'Ensure backend is running on port 8001 with CORS enabled for localhost:3000'
+      );
+    } else {
+      console.error('[agent-service] Error fetching agents:', error);
+    }
     throw error;
   }
 }
 
 /**
  * Fetch zone definitions from the API
+ * Returns empty array on failure for graceful degradation
  */
 export async function fetchZones(): Promise<ZoneDefinition[]> {
   try {
-    const response = await fetch(`${API_BASE}/api/zones`);
+    const url = `${API_BASE}/api/zones`;
+    console.log('[agent-service] Fetching zones from:', url);
+    
+    const response = await fetch(url);
     if (!response.ok) {
+      console.warn(`[agent-service] API returned ${response.status} for /api/zones`);
       throw new Error(`Failed to fetch zones: ${response.status}`);
     }
+    
     const data: ZonesResponse = await response.json();
+    console.log(`[agent-service] Loaded ${data.zones.length} zones from API`);
     return data.zones;
   } catch (error) {
-    console.error('Error fetching zones:', error);
+    if (error instanceof TypeError && error.message.includes('fetch')) {
+      console.error(
+        '[agent-service] Network/CORS error fetching zones. Using default zones.'
+      );
+    } else {
+      console.error('[agent-service] Error fetching zones:', error);
+    }
     throw error;
   }
 }

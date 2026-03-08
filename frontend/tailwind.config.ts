@@ -80,6 +80,15 @@ const config: Config = {
         'shimmer': 'shimmer 2s linear infinite',
         'route-flow': 'route-flow 1s linear infinite',
         'route-pulse': 'route-pulse 2s ease-in-out infinite',
+        // Council wow-factor animations
+        'council-breathe': 'council-breathe 4s ease-in-out infinite',
+        'council-speak': 'council-speak 0.6s ease-in-out infinite',
+        'council-think': 'council-think 1.5s ease-in-out infinite',
+        'council-glow': 'council-glow 2s ease-in-out infinite',
+        'particle-float': 'particle-float 8s linear infinite',
+        'slide-up': 'slide-up 0.4s ease-out forwards',
+        'fade-scale-in': 'fade-scale-in 0.3s ease-out forwards',
+        'typewriter-cursor': 'typewriter-cursor 1s step-end infinite',
       },
       keyframes: {
         'pulse-glow': {
@@ -102,11 +111,57 @@ const config: Config = {
           '0%, 100%': { opacity: '0.6', strokeWidth: '2' },
           '50%': { opacity: '1', strokeWidth: '3' },
         },
+        // Council wow-factor keyframes
+        'council-breathe': {
+          '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+          '50%': { transform: 'scale(1.02)', opacity: '0.95' },
+        },
+        'council-speak': {
+          '0%, 100%': { transform: 'scaleY(1)' },
+          '50%': { transform: 'scaleY(0.95)' },
+        },
+        'council-think': {
+          '0%, 100%': { opacity: '0.7', transform: 'translateY(0)' },
+          '50%': { opacity: '1', transform: 'translateY(-3px)' },
+        },
+        'council-glow': {
+          '0%, 100%': { boxShadow: '0 0 20px var(--tw-shadow-color)', opacity: '0.8' },
+          '50%': { boxShadow: '0 0 35px var(--tw-shadow-color)', opacity: '1' },
+        },
+        'particle-float': {
+          '0%': { transform: 'translateY(100%) translateX(0)', opacity: '0' },
+          '10%': { opacity: '0.6' },
+          '90%': { opacity: '0.6' },
+          '100%': { transform: 'translateY(-100vh) translateX(30px)', opacity: '0' },
+        },
+        'slide-up': {
+          '0%': { transform: 'translateY(20px)', opacity: '0' },
+          '100%': { transform: 'translateY(0)', opacity: '1' },
+        },
+        'fade-scale-in': {
+          '0%': { transform: 'scale(0.95)', opacity: '0' },
+          '100%': { transform: 'scale(1)', opacity: '1' },
+        },
+        'typewriter-cursor': {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0' },
+        },
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'guild-pattern': 'url("/patterns/guild-pattern.svg")',
         'scroll-texture': 'url("/patterns/scroll-texture.png")',
+      },
+      // Z-index scale for Little Council tactical scene layers
+      zIndex: {
+        '0': '0',
+        '5': '5',    // Atmosphere effects layer
+        '10': '10',  // Scene canvas layer
+        '15': '15',  // Entity labels layer (anchored to scene positions)
+        '20': '20',  // Side panels / overlays
+        '30': '30',  // Floating UI badges
+        '40': '40',  // Modal overlays
+        '50': '50',  // Top-most UI
       },
     },
   },
