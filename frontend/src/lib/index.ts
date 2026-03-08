@@ -8,6 +8,8 @@ export * from './utils';
 
 // Council system
 export * from './council-content';
+export * from './council-avatar-types';
+export * from './council-avatar-loader';
 
 // Kingdom World State
 export * from './kingdom-world-state-types';

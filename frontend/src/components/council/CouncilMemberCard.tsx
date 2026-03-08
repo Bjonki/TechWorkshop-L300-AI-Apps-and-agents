@@ -2,17 +2,23 @@
  * CouncilMemberCard Component
  * 
  * Displays a council member as a strategic participant in the chamber.
- * Includes avatar, role information, and speech bubbles for insights.
+ * Includes animated pixel avatar, role information, and speech bubbles for insights.
  * Premium, intimate, fantasy-meets-engineering aesthetic.
  */
 
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { CouncilMember } from '@/types';
 import { SpeechBubble } from './SpeechBubble';
+import { CouncilAgentAvatar } from './CouncilAgentAvatar';
 import { Crown, Target, Hammer, RefreshCw } from 'lucide-react';
+import { 
+  CouncilAgentId, 
+  AvatarAnimationState,
+  statusToAnimationState 
+} from '@/lib/council-avatar-types';
 
 interface CouncilMemberCardProps {
   member: CouncilMember;
@@ -20,6 +26,8 @@ interface CouncilMemberCardProps {
   isResponding?: boolean;
   onRefreshInsights?: () => void;
   className?: string;
+  /** Use animated pixel avatar instead of emoji */
+  usePixelAvatar?: boolean;
 }
 
 // Role to icon mapping
@@ -35,12 +43,21 @@ export function CouncilMemberCard({
   isResponding = false,
   onRefreshInsights,
   className,
+  usePixelAvatar = true,
 }: CouncilMemberCardProps) {
   const RoleIcon = roleIcons[member.councilRole] || Crown;
   
   // Position-based layout adjustments
   const isCenter = member.position === 'center';
   const isLeft = member.position === 'left';
+
+  // Compute animation state from member status
+  const animationState = useMemo<AvatarAnimationState>(() => {
+    return statusToAnimationState(member.status, isResponding);
+  }, [member.status, isResponding]);
+
+  // Avatar size based on position
+  const avatarSize = isCenter ? 112 : 80;
   
   return (
     <div 
@@ -126,21 +143,34 @@ export function CouncilMemberCard({
             }}
           />
           
-          {/* Avatar circle */}
+          {/* Avatar - Animated pixel sprite or emoji fallback */}
           <div 
             className={cn(
-              'absolute inset-1 rounded-full',
+              'absolute inset-1 rounded-full overflow-hidden',
               'bg-kingdom-surface',
               'flex items-center justify-center',
               'border border-white/10',
             )}
           >
-            {/* Icon or emoji avatar */}
-            <span className={cn(
-              isCenter ? 'text-4xl' : 'text-3xl',
-            )}>
-              {member.icon}
-            </span>
+            {usePixelAvatar ? (
+              <CouncilAgentAvatar
+                agentId={member.id as CouncilAgentId}
+                animationState={animationState}
+                size={avatarSize - 8}
+                themeColor={member.themeColor}
+                isHighlighted={isHighlighted}
+                isResponding={isResponding}
+                showPedestal={false}
+                showParticles={isCenter}
+              />
+            ) : (
+              /* Emoji fallback */
+              <span className={cn(
+                isCenter ? 'text-4xl' : 'text-3xl',
+              )}>
+                {member.icon}
+              </span>
+            )}
           </div>
           
           {/* Status indicator */}
