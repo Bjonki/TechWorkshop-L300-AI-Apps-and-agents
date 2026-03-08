@@ -14,8 +14,8 @@
  * - Loading indicator
  * 
  * This component does NOT own:
- * - Session status badge (owned by TacticalCouncilScene)
- * - Processing indicators (owned by HUD components in footer)
+ * - Session status badge (owned by TacticalCouncilScene at z-50)
+ * - HUD overlays (owned by TacticalCouncilScene at z-40)
  * - Recommendations display (owned by TacticalLittleCouncilScreen)
  * 
  * LABEL POSITIONING:
@@ -23,9 +23,11 @@
  * which converts scene coordinates to viewport coordinates. This ensures
  * labels stay properly aligned with PixiJS sprites regardless of scaling.
  * 
- * Z-INDEX LAYER: 
- * - Canvas: z-10 (inside scene region)
+ * Z-INDEX LAYER (defined in tailwind.config.ts):
+ * - Canvas: z-10 (scene region)
  * - Labels: z-15 (above canvas, below side panels)
+ * 
+ * See: RENDERING_ARCHITECTURE.md for full layer contract.
  */
 
 'use client';
@@ -358,11 +360,11 @@ export function TacticalCouncilChamber({
         className
       )}
     >
-      {/* PixiJS Canvas Container */}
+      {/* PixiJS Canvas Container (z-10) */}
       <div
         ref={canvasRef}
         className={cn(
-          'absolute inset-0',
+          'absolute inset-0 z-10',
           'transition-opacity duration-500',
           isReady ? 'opacity-100' : 'opacity-0',
         )}

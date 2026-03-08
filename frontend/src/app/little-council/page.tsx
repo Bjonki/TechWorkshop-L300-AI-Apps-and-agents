@@ -15,20 +15,26 @@
  * =====================
  * 
  * Route (this file)
- *   └── TacticalLittleCouncilScreen (components/council/)
- *         └── TacticalCouncilScene (scene/council-scene/)
- *               ├── SceneLayoutProvider (context for sizing)
+ *   └── TacticalLittleCouncilScreen (state management, HUD content)
+ *         └── TacticalCouncilScene (layer composition)
+ *               ├── Background gradient [z-0]
  *               ├── CouncilAtmosphereLayer [z-5] (particles, glow)
  *               ├── TacticalCouncilChamber [z-10] (PixiJS canvas)
- *               │     └── Agent Labels [z-15] (HTML, anchored to scene)
+ *               │     └── Agent Labels [z-15] (HTML anchored to scene)
  *               ├── Side Panels [z-20] (optional)
- *               └── SessionStatusBadge [z-30] (floating)
+ *               ├── HUD Overlays [z-40] (header, footer)
+ *               └── SessionStatusBadge [z-50] (floating)
+ * 
+ * LAYER CONTRACT:
+ * - Scene fills viewport; HUD overlays on top (not flex column)
+ * - z-index scale defined in tailwind.config.ts
+ * - See: scene/council-scene/RENDERING_ARCHITECTURE.md
  * 
  * RENDERING OWNERSHIP:
  * - PixiJS owns: chamber background, floor, agent sprites, effects
  * - React owns: HUD overlays, command console, agent labels, recommendations
  * 
- * Fallback: Set ENABLE_TACTICAL_SCENE to false to use the DOM-based version.
+ * Fallback: Set SCENE_MODE to 'dom' to use the DOM-based version.
  */
 
 'use client';

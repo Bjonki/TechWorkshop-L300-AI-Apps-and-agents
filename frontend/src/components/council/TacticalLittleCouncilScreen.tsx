@@ -8,17 +8,22 @@
  * RENDERING OWNERSHIP MODEL:
  * ==========================
  * 
- * This component OWNS the HUD layer composition:
+ * This component OWNS state management and HUD content composition:
  * - Header slot: Navigation + TacticalObjectiveBar
  * - Footer slot: ActiveFocusIndicator + TacticalAgentRoster + 
  *                CommandSummaryPanel + TacticalMessagePanel + TacticalCommandConsole
  * 
- * It DELEGATES scene rendering to TacticalCouncilScene:
- * - Background gradient
- * - Atmosphere effects (particles, glow)
- * - PixiJS chamber and agents
- * - Agent labels (anchored to scene positions)
- * - Session status badge
+ * It DELEGATES layer composition to TacticalCouncilScene:
+ * - Background gradient (z-0)
+ * - Atmosphere effects (z-5)
+ * - PixiJS chamber (z-10) with agent labels (z-15)
+ * - HUD overlays (z-40) - receives header/footer content from this component
+ * - Floating status badge (z-50)
+ * 
+ * LAYOUT CONTRACT:
+ * - This wrapper uses h-screen to match TacticalCouncilScene
+ * - Do NOT add flex-col or min-h-screen that could compete with scene sizing
+ * - Scene fills viewport; HUD overlays on top
  * 
  * STATE FLOW:
  * - useCouncil() / useCouncilChat() provide data
@@ -28,6 +33,8 @@
  * 
  * Backend contracts remain unchanged.
  * Session continuity preserved.
+ * 
+ * See: scene/council-scene/RENDERING_ARCHITECTURE.md for full layer contract.
  */
 
 'use client';
@@ -359,13 +366,15 @@ export function TacticalLittleCouncilScreen({
   // RENDER: MAIN SCREEN WITH TACTICAL SCENE
   // ============================================================
 
+  // NOTE: TacticalCouncilScene owns the full viewport (h-screen) and layer stack.
+  // This wrapper only provides className passthrough and basic styling reset.
+  // Do NOT add layout constraints here that could affect scene visibility.
   return (
     <div className={cn(
-      'min-h-screen bg-kingdom-bg text-kingdom-text overflow-hidden',
-      'flex flex-col',
+      'h-screen bg-kingdom-bg text-kingdom-text overflow-hidden',
       className
     )}>
-      {/* Tactical Council Scene */}
+      {/* Tactical Council Scene - owns all rendering layers */}
       <TacticalCouncilScene
         ref={sceneRef}
         config={config}

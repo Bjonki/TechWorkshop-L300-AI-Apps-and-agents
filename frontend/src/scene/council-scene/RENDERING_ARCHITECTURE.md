@@ -14,10 +14,12 @@ The Little Council screen uses a hybrid rendering model combining PixiJS (canvas
 │  ┌─────────────────────────────────────────────────────────────┐ │
 │  │              TacticalLittleCouncilScreen                     │ │
 │  │          (components/council/)                               │ │
+│  │          [Owns: state management, HUD content]               │ │
 │  │                                                               │ │
 │  │  ┌─────────────────────────────────────────────────────────┐ │ │
 │  │  │              TacticalCouncilScene                        │ │ │
 │  │  │          (scene/council-scene/)                          │ │ │
+│  │  │          [Owns: layer composition, absolute positioning] │ │ │
 │  │  │                                                           │ │ │
 │  │  │  ┌──────────────────────────────────────────────────┐    │ │ │
 │  │  │  │  LAYER A: Background (z-0)                        │    │ │ │
@@ -30,51 +32,37 @@ The Little Council screen uses a hybrid rendering model combining PixiJS (canvas
 │  │  │  │  - CouncilAtmosphereLayer                         │    │ │ │
 │  │  │  │  - Ambient particles                              │    │ │ │
 │  │  │  │  - Environmental glow                             │    │ │ │
-│  │  │  │  - Transition effects                             │    │ │ │
 │  │  │  └──────────────────────────────────────────────────┘    │ │ │
 │  │  │                                                           │ │ │
 │  │  │  ┌──────────────────────────────────────────────────┐    │ │ │
-│  │  │  │  LAYER C: Content (z-10)                          │    │ │ │
+│  │  │  │  LAYER C: Scene Content (z-10)                    │    │ │ │
+│  │  │  │  [absolute inset-0, fills viewport]               │    │ │ │
 │  │  │  │                                                    │    │ │ │
-│  │  │  │  ┌──────────────────────────────────────────────┐ │    │ │ │
-│  │  │  │  │  TOP HUD REGION                               │ │    │ │ │
-│  │  │  │  │  - Header slot                                │ │    │ │ │
-│  │  │  │  │  - Navigation                                 │ │    │ │ │
-│  │  │  │  │  - TacticalObjectiveBar                       │ │    │ │ │
-│  │  │  │  └──────────────────────────────────────────────┘ │    │ │ │
-│  │  │  │                                                    │    │ │ │
-│  │  │  │  ┌──────────────────────────────────────────────┐ │    │ │ │
-│  │  │  │  │  SCENE REGION                                 │ │    │ │ │
-│  │  │  │  │  ┌────────────────────────────────────────┐   │ │    │ │ │
-│  │  │  │  │  │  TacticalCouncilChamber (z-10)         │   │ │    │ │ │
-│  │  │  │  │  │  - PixiJS canvas                       │   │ │    │ │ │
-│  │  │  │  │  │  - Chamber background                  │   │ │    │ │ │
-│  │  │  │  │  │  - Floor tiles                         │   │ │    │ │ │
-│  │  │  │  │  │  - Agent sprites                       │   │ │    │ │ │
-│  │  │  │  │  │  - Agent labels (z-15) [HTML overlay]  │   │ │    │ │ │
-│  │  │  │  │  └────────────────────────────────────────┘   │ │    │ │ │
-│  │  │  │  └──────────────────────────────────────────────┘ │    │ │ │
-│  │  │  │                                                    │    │ │ │
-│  │  │  │  ┌──────────────────────────────────────────────┐ │    │ │ │
-│  │  │  │  │  BOTTOM HUD REGION                            │ │    │ │ │
-│  │  │  │  │  - Footer slot                                │ │    │ │ │
-│  │  │  │  │  - ActiveFocusIndicator                       │ │    │ │ │
-│  │  │  │  │  - TacticalAgentRoster                        │ │    │ │ │
-│  │  │  │  │  - CommandSummaryPanel                        │ │    │ │ │
-│  │  │  │  │  - TacticalMessagePanel                       │ │    │ │ │
-│  │  │  │  │  - TacticalCommandConsole                     │ │    │ │ │
-│  │  │  │  └──────────────────────────────────────────────┘ │    │ │ │
+│  │  │  │  ┌────────────────────────────────────────────┐   │    │ │ │
+│  │  │  │  │  TacticalCouncilChamber (PixiJS)           │   │    │ │ │
+│  │  │  │  │  - Chamber background, floor tiles         │   │    │ │ │
+│  │  │  │  │  - Agent sprites                           │   │    │ │ │
+│  │  │  │  │  - Agent labels (z-15, HTML overlay)       │   │    │ │ │
+│  │  │  │  └────────────────────────────────────────────┘   │    │ │ │
 │  │  │  └──────────────────────────────────────────────────┘    │ │ │
 │  │  │                                                           │ │ │
 │  │  │  ┌──────────────────────────────────────────────────┐    │ │ │
-│  │  │  │  LAYER D: Panels/Overlays (z-20)                  │    │ │ │
-│  │  │  │  - Side panels (optional)                         │    │ │ │
+│  │  │  │  LAYER D: Side Panels (z-20)                      │    │ │ │
+│  │  │  │  - Optional left/right panels                     │    │ │ │
 │  │  │  │  - Centered overlay content                       │    │ │ │
 │  │  │  └──────────────────────────────────────────────────┘    │ │ │
 │  │  │                                                           │ │ │
 │  │  │  ┌──────────────────────────────────────────────────┐    │ │ │
-│  │  │  │  LAYER E: Floating UI (z-30)                      │    │ │ │
-│  │  │  │  - SessionStatusBadge                             │    │ │ │
+│  │  │  │  LAYER E: HUD Overlays (z-40)                     │    │ │ │
+│  │  │  │  [absolute top-0 / bottom-0, backdrop-blur]       │    │ │ │
+│  │  │  │                                                    │    │ │ │
+│  │  │  │  TOP: Navigation, TacticalObjectiveBar            │    │ │ │
+│  │  │  │  BOTTOM: AgentRoster, CommandConsole, Messages    │    │ │ │
+│  │  │  └──────────────────────────────────────────────────┘    │ │ │
+│  │  │                                                           │ │ │
+│  │  │  ┌──────────────────────────────────────────────────┐    │ │ │
+│  │  │  │  LAYER F: Floating UI (z-50)                      │    │ │ │
+│  │  │  │  - SessionStatusBadge (top-right)                 │    │ │ │
 │  │  │  │  - Notifications                                  │    │ │ │
 │  │  │  └──────────────────────────────────────────────────┘    │ │ │
 │  │  └─────────────────────────────────────────────────────────┘ │ │
@@ -84,16 +72,19 @@ The Little Council screen uses a hybrid rendering model combining PixiJS (canvas
 
 ## Z-Index Scale
 
-| z-index | Layer | Owner Component |
-|---------|-------|-----------------|
-| z-0 | Background gradient | TacticalCouncilScene |
-| z-5 | Atmosphere effects | CouncilAtmosphereLayer |
-| z-10 | Scene canvas | TacticalCouncilChamber |
-| z-15 | Entity labels | TacticalCouncilChamber |
-| z-20 | Side panels | TacticalCouncilScene (slots) |
-| z-30 | Floating badges | TacticalCouncilScene |
-| z-40 | Modals | (reserved) |
-| z-50 | Top-most UI | (reserved) |
+| z-index | Layer | Owner Component | Description |
+|---------|-------|-----------------|-------------|
+| z-0 | Background | TacticalCouncilScene | Gradient, corner decorations |
+| z-5 | Atmosphere | CouncilAtmosphereLayer | Particles, glow effects |
+| z-10 | Scene canvas | TacticalCouncilChamber | PixiJS tactical chamber |
+| z-15 | Entity labels | TacticalCouncilChamber | HTML labels anchored to agents |
+| z-20 | Side panels | TacticalCouncilScene (slots) | Optional left/right panels |
+| z-30 | (Reserved) | — | Available for future use |
+| z-40 | HUD overlays | TacticalCouncilScene | Header, footer overlays |
+| z-50 | Floating UI | TacticalCouncilScene | Status badge, notifications |
+
+> **Note**: These z-index values are defined in `tailwind.config.ts`. Do not use values 
+> outside this scale without updating both the config and this documentation.
 
 ## Ownership Rules
 
@@ -115,11 +106,21 @@ The Little Council screen uses a hybrid rendering model combining PixiJS (canvas
 
 ## Layout Contract
 
-1. **Top HUD and Bottom HUD do NOT overlap the scene**
-   - Uses flex column layout with fixed-height HUD regions
-   - Scene fills available space between HUD regions
+> **CRITICAL**: The layout model uses absolute positioning with overlays, NOT flex column.
+> This guarantees scene visibility regardless of HUD content size.
 
-2. **Scene maintains 4:3 aspect ratio**
+1. **Scene fills the entire viewport (h-screen)**
+   - The PixiJS canvas container uses `absolute inset-0` within the scene region
+   - CSS `object-fit: contain` scales the canvas while preserving 4:3 aspect ratio
+   - Scene visibility is NEVER dependent on HUD content sizing
+
+2. **HUD elements OVERLAY the scene (do not push/constrain it)**
+   - Header: `absolute top-0 z-40` with `bg-kingdom-bg/90 backdrop-blur-sm`
+   - Footer: `absolute bottom-0 z-40` with `bg-kingdom-bg/95 backdrop-blur-sm`
+   - HUD has `max-height` constraint with `overflow-y-auto` for scrolling
+   - This overlay model prevents layout drift from causing scene invisibility
+
+3. **Scene maintains 4:3 aspect ratio**
    - Base dimensions: 640x480 (SNES aesthetic)
    - Scaled to fit available space without overflow
    - Centered horizontally, offset vertically to center arena floor
@@ -170,3 +171,39 @@ TacticalCouncilScene (layout & composition)
 - `scene/council-scene/TacticalCouncilChamber.tsx` - Removed duplicate indicators, improved docs
 - `scene/council-scene/layout/TacticalSceneLayout.tsx` - Fixed sizing, improved docs
 - `scene/council-scene/CouncilSceneShell.tsx` - Marked as deprecated
+
+---
+
+## Regression Checklist
+
+Use this checklist after making changes to the Little Council route to verify nothing is broken:
+
+### Visual Verification
+- [ ] **Scene visible**: Tactical chamber renders with checkered floor and platform
+- [ ] **Agents visible**: All three agents (Orchestron, Strategus, Fabricius) appear on platform
+- [ ] **Agent labels visible**: Name/role labels appear below each agent
+- [ ] **Atmosphere effects**: Particles visible (if not reduced motion)
+
+### HUD Verification
+- [ ] **Header visible**: Navigation link and objective bar at top
+- [ ] **Footer visible**: Agent roster and command console at bottom
+- [ ] **Console usable**: Can type in command console and submit messages
+- [ ] **Roster visible**: Agent status indicators showing
+
+### Layer Verification
+- [ ] **HUD above scene**: Header/footer render above the tactical chamber
+- [ ] **Status badge visible**: "Ready" badge in top-right corner
+- [ ] **No clipping**: Scene content not cut off or pushed off-screen
+
+### Code Quality
+- [ ] **No invalid z-index**: All z-index values are in tailwind.config.ts scale (0, 5, 10, 15, 20, 30, 40, 50)
+- [ ] **No layout drift**: Wrapper divs don't add competing positioning
+- [ ] **Build passes**: `npm run build` completes without errors
+- [ ] **No PixiJS errors**: Console shows no WebGL or PixiJS errors
+
+### Quick Validation Command
+```bash
+cd frontend && npm run build && npm run dev
+# Then visit http://localhost:3000/little-council
+# Verify scene loads with all elements visible
+```

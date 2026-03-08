@@ -153,15 +153,17 @@ const config: Config = {
         'scroll-texture': 'url("/patterns/scroll-texture.png")',
       },
       // Z-index scale for Little Council tactical scene layers
+      // IMPORTANT: Do not use values outside this scale without updating the layer contract
+      // See: frontend/src/scene/council-scene/RENDERING_ARCHITECTURE.md
       zIndex: {
-        '0': '0',
-        '5': '5',    // Atmosphere effects layer
-        '10': '10',  // Scene canvas layer
-        '15': '15',  // Entity labels layer (anchored to scene positions)
-        '20': '20',  // Side panels / overlays
-        '30': '30',  // Floating UI badges
-        '40': '40',  // Modal overlays
-        '50': '50',  // Top-most UI
+        '0': '0',    // Background gradient, corner decorations
+        '5': '5',    // Atmosphere effects (particles, glow)
+        '10': '10',  // Scene canvas (PixiJS chamber)
+        '15': '15',  // Entity labels (HTML anchored to scene positions)
+        '20': '20',  // Side panels / optional overlays (inside scene region)
+        '30': '30',  // Reserved for future use
+        '40': '40',  // HUD overlays (header, footer)
+        '50': '50',  // Floating UI (status badge, notifications)
       },
     },
   },

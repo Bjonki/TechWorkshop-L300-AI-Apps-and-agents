@@ -192,39 +192,40 @@ function TacticalSceneInner({
    * ========================
    * 
    * This component owns the complete tactical screen composition.
-   * It establishes clear layer contracts:
+   * It establishes clear layer contracts defined in tailwind.config.ts:
    * 
-   * LAYER A: Page Shell (z-0)
-   *   - Background gradient
+   * LAYER A: Background (z-0)
+   *   - Gradient backdrop
    *   - Corner decorations (purely decorative)
    * 
    * LAYER B: Atmosphere (z-5)
    *   - Ambient particles
    *   - Environmental glow
-   *   - Transition effects
    *   - Controlled by: CouncilAtmosphereLayer
    * 
    * LAYER C: Scene Content (z-10)
-   *   - Top HUD region (header slot)
    *   - PixiJS tactical chamber (TacticalCouncilChamber)
-   *   - Agent entity sprites (rendered by PixiJS)
-   *   - Agent labels (HTML overlay, z-15 inside chamber)
-   *   - Bottom HUD region (footer slot)
+   *   - Agent sprites (rendered by PixiJS)
+   *   - Agent labels (z-15, HTML overlay anchored to scene)
    * 
-   * LAYER D: Overlays/Panels (z-20)
-   *   - Side panels (left/right slots)
+   * LAYER D: Side Panels (z-20)
+   *   - Optional left/right panel slots
    *   - Centered overlay content
    * 
-   * LAYER E: Floating UI (z-30)
+   * LAYER E: HUD Overlays (z-40)
+   *   - Header: navigation, objective bar (absolute top-0)
+   *   - Footer: roster, console, messages (absolute bottom-0)
+   * 
+   * LAYER F: Floating UI (z-50)
    *   - Session status badge (upper right)
    *   - Notifications
    * 
-   * HUD regions (top/bottom) OVERLAY the scene as fixed-position panels.
-   * The scene fills the entire viewport for guaranteed visibility.
+   * LAYOUT MODEL (absolute overlays, NOT flex column):
+   * - Scene fills entire viewport (h-screen, absolute inset-0)
+   * - HUD overlays on top with backdrop-blur
+   * - This guarantees scene visibility regardless of HUD content
    * 
-   * LAYOUT FIX: Changed from flex column to absolute positioning.
-   * This ensures the PixiJS canvas always has full viewport dimensions,
-   * with HUD overlaid on top rather than controlling scene sizing.
+   * See: RENDERING_ARCHITECTURE.md for full documentation.
    */
   
   return (
